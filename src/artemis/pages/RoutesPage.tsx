@@ -35,91 +35,19 @@ import {
 import type { RouteLeg, KeyCity } from "@/artemis/data/routes";
 
 /* ══════════════════════════════════════════════════════════════════════════
-   PROJECTION UTILS
+   MAP CITY POSITIONS — Percentage-based positions on the map image
+   Calibrated for Africa-focused map (lat -35° to 37°, lng -17° to 52°)
    ══════════════════════════════════════════════════════════════════════════ */
 
-const MAP_BOUNDS = { latMin: -35, latMax: 37, lngMin: -17, lngMax: 52 };
-const SVG_W = 700;
-const SVG_H = 720;
+const MAP_BOUNDS = { latMin: -36, latMax: 55, lngMin: -18, lngMax: 58 };
 
-function project(lat: number, lng: number) {
-  const x =
-    ((lng - MAP_BOUNDS.lngMin) / (MAP_BOUNDS.lngMax - MAP_BOUNDS.lngMin)) *
-    SVG_W;
-  const y =
-    ((MAP_BOUNDS.latMax - lat) / (MAP_BOUNDS.latMax - MAP_BOUNDS.latMin)) *
-    SVG_H;
-  return { x, y };
+function latLngToPercent(lat: number, lng: number): { left: string; top: string } {
+  const leftPct = ((lng - MAP_BOUNDS.lngMin) / (MAP_BOUNDS.lngMax - MAP_BOUNDS.lngMin)) * 100;
+  const topPct = ((MAP_BOUNDS.latMax - lat) / (MAP_BOUNDS.latMax - MAP_BOUNDS.latMin)) * 100;
+  return { left: `${leftPct}%`, top: `${topPct}%` };
 }
 
-/* ══════════════════════════════════════════════════════════════════════════
-   AFRICA SVG OUTLINE
-   ══════════════════════════════════════════════════════════════════════════ */
 
-function AfricaOutline({ className }: { className?: string }) {
-  return (
-    <path
-      className={className}
-      d={`
-        M 310,25
-        L 340,30 370,45 390,55 400,70 405,90
-        L 410,110 420,130 430,140 445,135 460,130 475,135
-        L 490,150 495,165 500,180 510,195 515,210 510,225
-        L 505,240 498,260 490,280 478,300 468,320 460,340
-        L 455,360 450,380 448,400 450,420 455,440 458,460
-        L 456,480 450,500 445,520 440,540 435,560 430,580
-        L 428,600 430,620 435,640 440,660 445,670 440,680
-        L 430,690 415,700 400,705 385,700 370,695 360,690
-        L 350,680 340,660 335,640 330,620 325,600 322,580
-        L 320,560 315,540 310,520 300,500 290,480 280,460
-        L 270,440 258,420 248,400 240,380 235,360 232,340
-        L 230,320 228,300 225,280 220,260 210,240 200,225
-        L 188,210 175,195 165,180 155,165 148,150 142,135
-        L 138,120 135,105 132,90 130,75 128,60 130,48
-        L 138,40 150,35 170,32 200,28 240,26 280,25
-        Z
-      `}
-    />
-  );
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
-   MADAGASCAR OUTLINE
-   ══════════════════════════════════════════════════════════════════════════ */
-
-function MadagascarOutline({ className }: { className?: string }) {
-  return (
-    <path
-      className={className}
-      d={`
-        M 530,390
-        L 535,400 538,420 536,440 532,460 528,480 525,500
-        L 520,520 515,540 510,555 505,565 500,570
-        L 495,565 492,555 490,540 492,520 495,500
-        L 498,480 500,460 505,440 510,420 515,405 520,395
-        Z
-      `}
-    />
-  );
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
-   ROUTE ARCS — Curved paths between cities for each leg
-   ══════════════════════════════════════════════════════════════════════════ */
-
-function buildRoutePath(cities: KeyCity[]): string {
-  if (cities.length < 2) return "";
-  const pts = cities.map((c) => project(c.lat, c.lng));
-  let d = `M ${pts[0].x},${pts[0].y}`;
-  for (let i = 1; i < pts.length; i++) {
-    const prev = pts[i - 1];
-    const curr = pts[i];
-    const cx = (prev.x + curr.x) / 2;
-    const cy = Math.min(prev.y, curr.y) - 25;
-    d += ` Q ${cx},${cy} ${curr.x},${curr.y}`;
-  }
-  return d;
-}
 
 /* ══════════════════════════════════════════════════════════════════════════
    ROUTES PAGE
@@ -279,7 +207,7 @@ function PreambleSection() {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   MAP SECTION — Dot-matrix on white bg, leg filter buttons, hover tooltips
+   MAP SECTION — Newlab-style: static map image + positioned city dots
    ══════════════════════════════════════════════════════════════════════════ */
 function MapSection({
   activeLeg,
@@ -328,15 +256,15 @@ function MapSection({
         </div>
       </div>
 
-      {/* Dot-matrix map on white */}
+      {/* Map container with static image + positioned dots */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={isInView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.8, ease: "easeOut" }}
         className="py-8 md:py-12 px-6 md:px-12 lg:px-20 bg-white"
       >
-        <div className="w-full max-w-4xl mx-auto">
-          <DotMatrixMap activeLeg={activeLeg} setActiveLeg={setActiveLeg} />
+        <div className="w-full max-w-5xl mx-auto">
+          <NewlabStyleMap activeLeg={activeLeg} setActiveLeg={setActiveLeg} />
         </div>
       </motion.div>
     </section>
@@ -344,9 +272,10 @@ function MapSection({
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   DOT-MATRIX MAP — Africa outline as dots, city pins, route arcs
+   NEWLAB-STYLE MAP — Static image + absolutely positioned interactive dots
+   with hover cards (like Newlab's map-drop component)
    ══════════════════════════════════════════════════════════════════════════ */
-function DotMatrixMap({
+function NewlabStyleMap({
   activeLeg,
   setActiveLeg,
 }: {
@@ -354,136 +283,185 @@ function DotMatrixMap({
   setActiveLeg: (id: string | null) => void;
 }) {
   const [hoveredCity, setHoveredCity] = useState<string | null>(null);
+  const isAnyActive = activeLeg !== null;
+
+  /* Click-to-scroll handler */
+  const scrollToLeg = (legId: string) => {
+    const el = document.getElementById(`leg-${legId}`);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   return (
-    <div className="w-full flex items-center justify-center">
+    <div className="relative w-full" style={{ aspectRatio: "16 / 9" }}>
+      {/* Static map background image */}
+      <img
+        src="/routes/africa-map-bg.png"
+        alt="Map of Africa and surrounding regions"
+        className="absolute inset-0 w-full h-full object-contain object-center"
+        loading="lazy"
+      />
+
+      {/* SVG overlay for route arcs */}
       <svg
-        viewBox={`0 0 ${SVG_W} ${SVG_H}`}
-        className="w-full h-auto max-h-[60vh]"
+        viewBox="0 0 100 56.25"
+        preserveAspectRatio="none"
+        className="absolute inset-0 w-full h-full pointer-events-none"
+        style={{ zIndex: 1 }}
       >
-        {/* Africa outline as subtle fill */}
-        <AfricaOutline className="fill-[#111111]/[0.03] stroke-[#111111]/[0.08] stroke-[1]" />
-        <MadagascarOutline className="fill-[#111111]/[0.03] stroke-[#111111]/[0.08] stroke-[1]" />
-
-        {/* Route arcs */}
-        {routeLegs.map((leg) => {
-          const pathD = buildRoutePath(leg.keyCities);
-          const isActive = activeLeg === leg.id;
-          const isAnyActive = activeLeg !== null;
-          return (
-            <g key={leg.id}>
-              <path
-                d={pathD}
-                fill="none"
-                stroke={leg.color}
-                strokeWidth={isActive ? 2.5 : 1.5}
-                opacity={isAnyActive ? (isActive ? 0.8 : 0.1) : 0.4}
-                strokeDasharray={isActive ? "none" : "4 3"}
-                className="transition-all duration-500 cursor-pointer"
-                onClick={() => setActiveLeg(isActive ? null : leg.id)}
-              />
-            </g>
-          );
-        })}
-
-        {/* City dots with hover labels */}
         {routeLegs.map((leg) => {
           const isActive = activeLeg === leg.id;
-          const isAnyActive = activeLeg !== null;
           const visible = !isAnyActive || isActive;
-          return leg.keyCities.map((city) => {
-            const { x, y } = project(city.lat, city.lng);
-            const isHovered = hoveredCity === city.name;
-            return (
-              <g key={`${leg.id}-${city.name}`}>
-                {/* Outer glow */}
-                <circle
-                  cx={x}
-                  cy={y}
-                  r={isHovered ? 10 : isActive ? 7 : 4}
-                  fill={leg.color}
-                  opacity={visible ? (isHovered ? 0.2 : isActive ? 0.12 : 0.08) : 0.02}
-                  className="transition-all duration-300"
-                />
-                {/* Inner dot */}
-                <circle
-                  cx={x}
-                  cy={y}
-                  r={isHovered ? 4 : 3}
-                  fill={leg.color}
-                  opacity={visible ? (isActive ? 1 : isHovered ? 1 : 0.5) : 0.08}
-                  className="transition-all duration-300 cursor-pointer"
-                  onMouseEnter={() => setHoveredCity(city.name)}
-                  onMouseLeave={() => setHoveredCity(null)}
-                  onClick={() => setActiveLeg(isActive ? null : leg.id)}
-                />
-                {/* City label on hover */}
-                {(isHovered || (isActive && visible)) && (
-                  <g className="pointer-events-none">
-                    <rect
-                      x={x + 8}
-                      y={y - 12}
-                      width={city.name.length * 7 + 12}
-                      height={18}
-                      rx={2}
-                      fill="#111111"
-                      opacity={isHovered ? 0.9 : 0.7}
-                    />
-                    <text
-                      x={x + 14}
-                      y={y + 1}
-                      fill="white"
-                      fontSize="9"
-                      fontFamily="monospace"
-                      fontWeight="bold"
-                      opacity={isHovered ? 1 : 0.8}
-                      className="transition-all duration-300"
-                    >
-                      {city.name}
-                    </text>
-                  </g>
-                )}
-              </g>
-            );
-          });
-        })}
+          const pts = leg.keyCities.map((c) => latLngToPercent(c.lat, c.lng));
+          if (pts.length < 2) return null;
 
-        {/* Leg number labels */}
-        {routeLegs.map((leg) => {
-          const firstCity = leg.keyCities[0];
-          if (!firstCity) return null;
-          const { x, y } = project(firstCity.lat, firstCity.lng);
-          const isActive = activeLeg === leg.id;
-          const isAnyActive = activeLeg !== null;
-          const visible = !isAnyActive || isActive;
+          let d = `M ${pts[0].left},${pts[0].top}`;
+          for (let i = 1; i < pts.length; i++) {
+            const prevLeft = parseFloat(pts[i - 1].left);
+            const currLeft = parseFloat(pts[i].left);
+            const prevTop = parseFloat(pts[i - 1].top);
+            const currTop = parseFloat(pts[i].top);
+            const cx = (prevLeft + currLeft) / 2;
+            const cy = Math.min(prevTop, currTop) - 2.5;
+            d += ` Q ${cx},${cy} ${currLeft},${currTop}`;
+          }
+
           return (
-            <g key={`label-${leg.id}`}>
-              <circle
-                cx={x - 18}
-                cy={y - 12}
-                r={8}
-                fill={visible ? leg.color : "transparent"}
-                opacity={visible ? (isActive ? 1 : 0.4) : 0.05}
-                className="transition-all duration-500 cursor-pointer"
-                onClick={() => setActiveLeg(isActive ? null : leg.id)}
-              />
-              <text
-                x={x - 18}
-                y={y - 8}
-                fill="white"
-                fontSize="9"
-                fontFamily="monospace"
-                fontWeight="bold"
-                textAnchor="middle"
-                opacity={visible ? (isActive ? 1 : 0.8) : 0.05}
-                className="transition-all duration-500 cursor-pointer pointer-events-none"
-              >
-                {leg.legNumber}
-              </text>
-            </g>
+            <path
+              key={leg.id}
+              d={d}
+              fill="none"
+              stroke={leg.color}
+              strokeWidth={isActive ? 0.4 : 0.25}
+              opacity={visible ? (isActive ? 0.7 : 0.35) : 0.06}
+              strokeDasharray={isActive ? "none" : "0.8 0.6"}
+              className="transition-all duration-500"
+            />
           );
         })}
       </svg>
+
+      {/* City dots — absolutely positioned over the map */}
+      <div className="absolute inset-0" style={{ zIndex: 2 }}>
+        {routeLegs.map((leg) => {
+          const isActive = activeLeg === leg.id;
+          const visible = !isAnyActive || isActive;
+
+          return leg.keyCities.map((city) => {
+            const pos = latLngToPercent(city.lat, city.lng);
+            const isHovered = hoveredCity === `${leg.id}-${city.name}`;
+
+            return (
+              <div
+                key={`${leg.id}-${city.name}`}
+                className="absolute -translate-x-1/2 -translate-y-1/2 group"
+                style={{ left: pos.left, top: pos.top }}
+                onMouseEnter={() => setHoveredCity(`${leg.id}-${city.name}`)}
+                onMouseLeave={() => setHoveredCity(null)}
+              >
+                {/* Dot pin */}
+                <button
+                  onClick={() => {
+                    setActiveLeg(isActive ? null : leg.id);
+                    if (!isActive) scrollToLeg(leg.id);
+                  }}
+                  className="relative flex items-center justify-center cursor-pointer"
+                  style={{ opacity: visible ? 1 : 0.1 }}
+                >
+                  {/* Pulse ring */}
+                  <span
+                    className="absolute rounded-full transition-all duration-500"
+                    style={{
+                      width: isHovered ? 28 : isActive ? 20 : 12,
+                      height: isHovered ? 28 : isActive ? 20 : 12,
+                      backgroundColor: leg.color,
+                      opacity: isHovered ? 0.15 : isActive ? 0.1 : 0.06,
+                    }}
+                  />
+                  {/* Dot */}
+                  <span
+                    className="relative rounded-full transition-all duration-300"
+                    style={{
+                      width: isHovered ? 10 : isActive ? 8 : 6,
+                      height: isHovered ? 10 : isActive ? 8 : 6,
+                      backgroundColor: leg.color,
+                      opacity: visible ? (isActive ? 1 : isHovered ? 1 : 0.6) : 0.1,
+                      boxShadow: isHovered ? `0 0 0 2px white, 0 0 0 4px ${leg.color}` : isActive ? `0 0 0 1px white, 0 0 0 2px ${leg.color}40` : "none",
+                    }}
+                  />
+                </button>
+
+                {/* Hover card — like Newlab's map-contents */}
+                <div
+                  className={`absolute left-1/2 -translate-x-1/2 top-full mt-2 transition-all duration-300 ${
+                    isHovered ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-1 pointer-events-none"
+                  }`}
+                  style={{ minWidth: 180 }}
+                >
+                  <div className="bg-white border border-[#111111]/10 shadow-lg px-4 py-3">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: leg.color }}
+                      />
+                      <span className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase" style={{ color: leg.color }}>
+                        Leg {leg.legNumber}
+                      </span>
+                    </div>
+                    <div className="font-display font-medium text-sm text-[#111111] mb-1">
+                      {city.name}
+                    </div>
+                    <p className="text-[11px] text-[#111111]/50 leading-[1.4]">
+                      {city.description}
+                    </p>
+                    <div className="mt-2 pt-2 border-t border-[#111111]/8">
+                      <span
+                        className="text-[9px] font-mono font-bold tracking-wider uppercase cursor-pointer hover:opacity-70 transition-opacity"
+                        style={{ color: leg.color }}
+                        onClick={() => scrollToLeg(leg.id)}
+                      >
+                        View Leg {leg.legNumber} →
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          });
+        })}
+      </div>
+
+      {/* Leg number badges — positioned near first city of each leg */}
+      <div className="absolute inset-0 pointer-events-none" style={{ zIndex: 3 }}>
+        {routeLegs.map((leg) => {
+          const firstCity = leg.keyCities[0];
+          if (!firstCity) return null;
+          const pos = latLngToPercent(firstCity.lat, firstCity.lng);
+          const isActive = activeLeg === leg.id;
+          const visible = !isAnyActive || isActive;
+
+          return (
+            <div
+              key={`badge-${leg.id}`}
+              className="absolute -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500 pointer-events-auto cursor-pointer"
+              style={{
+                left: `calc(${pos.left} - 3%)`,
+                top: `calc(${pos.top} - 4%)`,
+                opacity: visible ? (isActive ? 1 : 0.5) : 0.05,
+              }}
+              onClick={() => setActiveLeg(isActive ? null : leg.id)}
+            >
+              <div
+                className="w-5 h-5 rounded-full flex items-center justify-center text-white text-[9px] font-mono font-bold"
+                style={{ backgroundColor: leg.color }}
+              >
+                {leg.legNumber}
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
