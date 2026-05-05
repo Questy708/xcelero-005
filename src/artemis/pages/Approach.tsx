@@ -111,7 +111,7 @@ function HeroSection() {
           <h1 className="text-[36px] sm:text-[48px] md:text-[64px] lg:text-[80px] font-display font-medium tracking-[-0.03em] leading-[0.9] mb-6">
             You&apos;re not for everyone.
             <br />
-            <em className="font-serif italic font-normal text-[#111111]/40">Neither are we.</em>
+            <span className="text-[#111111]/40">Neither are we.</span>
           </h1>
 
           <p className="text-[16px] md:text-[18px] leading-[1.7] text-[#111111]/60 font-medium max-w-lg">
@@ -171,7 +171,7 @@ function WhoWeBackSection() {
             Who We Back
           </div>
           <h2 className="text-[32px] md:text-[48px] lg:text-[60px] font-display font-medium tracking-tight leading-[1.05] mb-6">
-            The best founders have a few things <em className="font-serif italic font-normal text-[#111111]/40">in common</em>.
+            The best founders have a few things <span className="text-[#111111]/40">in common</span>.
           </h2>
           <p className="text-[17px] md:text-[19px] text-[#111111]/50 font-medium leading-relaxed">
             We don&apos;t look for well-rounded resumes. We look for people with one or two outlier abilities and the conviction to go all the way.
@@ -269,7 +269,7 @@ function HowWeWorkSection() {
             How We Work
           </div>
           <h2 className="text-[32px] md:text-[48px] lg:text-[60px] font-display font-medium tracking-tight leading-[1.05] mb-6">
-            Rigorous, fast, <em className="font-serif italic font-normal text-[#111111]/40">and on your side</em>.
+            Rigorous, fast, <span className="text-[#111111]/40">and on your side</span>.
           </h2>
           <p className="text-[17px] md:text-[19px] text-[#111111]/50 font-medium leading-relaxed">
             Our process is designed to respect your time and get to conviction quickly — because the best founders don&apos;t wait.
@@ -359,7 +359,7 @@ function FaqSection() {
             Frequently Asked
           </div>
           <h2 className="text-[32px] md:text-[48px] lg:text-[56px] font-display font-medium tracking-tight leading-[1.05]">
-            If this sounds like you, you likely have <em className="font-serif italic font-normal text-[#111111]/40">these questions</em>.
+            If this sounds like you, you likely have <span className="text-[#111111]/40">these questions</span>.
           </h2>
         </motion.div>
 

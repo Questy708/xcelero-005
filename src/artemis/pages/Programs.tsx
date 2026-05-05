@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { Link } from "@/artemis/router";
-import { ArrowRight, ChevronDown, ChevronUp } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { programsData } from "@/artemis/data/programs";
 import { ReviewSection } from "@/artemis/components/ReviewSection";
 
@@ -29,7 +29,7 @@ export function Programs() {
   return (
     <div className="bg-white text-[#111111]">
       <HeroSection />
-      <StrataStack />
+      <ProgramShowcase />
       <NumbersSection />
       <CTASection />
       <ReviewSection title="Tactical 0-1 breakdowns to help you assemble a better timeline" />
@@ -38,7 +38,7 @@ export function Programs() {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   HERO — Light bg, 7+5 grid (NEWLAB style)
+   HERO — Light bg, left heading + right stat cards
    ══════════════════════════════════════════════════════════════════════════ */
 function HeroSection() {
   const ref = useRef<HTMLDivElement>(null);
@@ -50,7 +50,7 @@ function HeroSection() {
       className="bg-[#FAFAFA] py-16 md:py-24 px-6 md:px-12 lg:px-20 border-b border-[#111111]/10"
     >
       <div className="w-full max-w-[1400px] mx-auto grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-        {/* Left: label + heading + para */}
+        {/* Left: label + heading + paragraph */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -64,9 +64,7 @@ function HeroSection() {
           <h1 className="text-[36px] sm:text-[48px] md:text-[64px] lg:text-[80px] font-display font-medium tracking-[-0.03em] leading-[0.9] mb-6">
             The engine of
             <br />
-            <em className="font-serif italic font-normal text-[#111111]/40">
-              transformation
-            </em>
+            transformation
           </h1>
 
           <p className="text-[16px] md:text-[18px] leading-[1.7] text-[#111111]/60 font-medium max-w-lg">
@@ -105,9 +103,9 @@ function HeroSection() {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   STRATA STACK — Full-width expandable accordion rows
+   PROGRAM SHOWCASE — Full-width program cards
    ══════════════════════════════════════════════════════════════════════════ */
-function StrataStack() {
+function ProgramShowcase() {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-50px" });
 
@@ -129,10 +127,10 @@ function StrataStack() {
           </span>
         </motion.div>
 
-        {/* Accordion rows */}
+        {/* Program cards */}
         <div className="border-t border-[#111111]/10">
           {programsData.map((program, idx) => (
-            <StrataRow key={program.id} program={program} index={idx} />
+            <ProgramCard key={program.id} program={program} index={idx} />
           ))}
         </div>
       </div>
@@ -140,117 +138,71 @@ function StrataStack() {
   );
 }
 
-/* ── Single Strata Row (expandable) ── */
-function StrataRow({
+/* ── Single Program Card (full-width row) ── */
+function ProgramCard({
   program,
   index,
 }: {
   program: (typeof programsData)[number];
   index: number;
 }) {
-  const [isOpen, setIsOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-30px" });
   const Icon = program.icon;
 
+  /* Build a compact detail strip string from the details array */
+  const detailStrip = program.details
+    .map((d) => d.value)
+    .join(" \u00B7 ");
+
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 24 }}
       animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.5, delay: index * 0.08, ease: "easeOut" }}
+      transition={{ duration: 0.5, delay: index * 0.1, ease: "easeOut" }}
       className="border-b border-[#111111]/10"
     >
-      {/* Toggle header */}
-      <button
-        suppressHydrationWarning
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between py-6 md:py-8 text-left group"
+      <Link
+        to={`/programs/${program.id}`}
+        className="group block w-full py-8 md:py-12 lg:py-16"
       >
-        <div className="flex items-center gap-4 md:gap-6">
-          {/* Index number */}
-          <span className="text-[10px] font-mono font-bold tracking-widest uppercase text-[#111111]/30">
-            {String(index + 1).padStart(2, "0")}
-          </span>
-
+        <div className="flex flex-col lg:flex-row lg:items-center gap-6 lg:gap-10">
           {/* Icon */}
           <div
-            className={`w-10 h-10 rounded-full ${program.color} flex items-center justify-center text-white shrink-0`}
+            className={`w-14 h-14 md:w-16 md:h-16 rounded-full ${program.color} flex items-center justify-center text-white shrink-0 group-hover:scale-110 transition-transform duration-300`}
           >
-            <Icon className="w-4 h-4" />
+            <Icon className="w-6 h-6 md:w-7 md:h-7" />
           </div>
 
-          {/* Title + tagline */}
-          <div>
-            <h3 className="text-[20px] md:text-[24px] lg:text-[28px] font-display font-medium tracking-tight group-hover:text-[#FF4D00] transition-colors">
+          {/* Title + tagline + description */}
+          <div className="flex-1 min-w-0">
+            <h3 className="text-[24px] md:text-[32px] lg:text-[40px] font-display font-medium tracking-[-0.02em] leading-[1.1] mb-1 group-hover:text-[#FF4D00] transition-colors duration-300">
               {program.title}
             </h3>
-            <p className="text-[13px] md:text-[15px] text-[#111111]/40 font-serif italic hidden sm:block">
+            <p className="text-[14px] md:text-[16px] text-[#111111]/40 font-display font-medium tracking-tight mb-4">
               {program.tagline}
             </p>
-          </div>
-        </div>
+            <p className="text-[15px] md:text-[17px] text-[#111111]/60 font-medium leading-[1.7] max-w-2xl mb-5">
+              {program.desc}
+            </p>
 
-        {/* Chevron */}
-        <div className="text-[#111111]/30 group-hover:text-[#111111]/60 transition-colors shrink-0 ml-4">
-          {isOpen ? (
-            <ChevronUp className="w-5 h-5" />
-          ) : (
-            <ChevronDown className="w-5 h-5" />
-          )}
-        </div>
-      </button>
-
-      {/* Expandable content */}
-      <motion.div
-        initial={false}
-        animate={{
-          height: isOpen ? "auto" : 0,
-          opacity: isOpen ? 1 : 0,
-        }}
-        transition={{ duration: 0.35, ease: "easeInOut" }}
-        className="overflow-hidden"
-      >
-        <div className="pb-8 md:pb-12 pl-0 md:pl-[72px]">
-          <div className="grid md:grid-cols-12 gap-8 md:gap-12">
-            {/* Description + CTA */}
-            <div className="md:col-span-7 space-y-6">
-              <p className="text-[15px] md:text-[17px] text-[#111111]/60 font-medium leading-[1.7]">
-                {program.desc}
-              </p>
-
-              <Link
-                to={`/programs/${program.id}`}
-                className="inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.12em] text-[#FF4D00] hover:text-[#111111] transition-colors group"
-              >
-                Explore {program.title.split(" ").pop()}
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-              </Link>
+            {/* Detail strip */}
+            <div className="flex items-center gap-1 flex-wrap">
+              <span className="text-[12px] md:text-[13px] font-mono font-bold tracking-widest uppercase text-[#111111]/30">
+                {detailStrip}
+              </span>
             </div>
+          </div>
 
-            {/* Detail grid */}
-            <div className="md:col-span-5">
-              <div className="grid grid-cols-2 gap-x-8 gap-y-0">
-                {program.details.map((detail, i) => (
-                  <div
-                    key={i}
-                    className={`py-4 ${
-                      i < 2 ? "border-t border-[#111111]/10" : ""
-                    }`}
-                  >
-                    <div className="text-[10px] font-mono font-bold tracking-widest uppercase text-[#111111]/30 mb-1">
-                      {detail.label}
-                    </div>
-                    <div className="text-[15px] md:text-[17px] font-bold tracking-tight text-[#111111]">
-                      {detail.value}
-                    </div>
-                  </div>
-                ))}
-              </div>
+          {/* Explore arrow */}
+          <div className="shrink-0 self-center lg:self-center hidden sm:flex">
+            <div className="w-12 h-12 md:w-14 md:h-14 rounded-full border border-[#111111]/10 flex items-center justify-center group-hover:bg-[#FF4D00] group-hover:border-[#FF4D00] group-hover:text-white transition-all duration-300 text-[#111111]/40">
+              <ArrowRight className="w-5 h-5 md:w-6 md:h-6 group-hover:translate-x-0.5 transition-transform duration-300" />
             </div>
           </div>
         </div>
-      </motion.div>
+      </Link>
     </motion.div>
   );
 }
@@ -309,7 +261,7 @@ function NumbersSection() {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   CTA SECTION — Dark bg, application deadline
+   CTA SECTION — Dark bg, application deadline (no italics)
    ══════════════════════════════════════════════════════════════════════════ */
 function CTASection() {
   const ref = useRef<HTMLDivElement>(null);
@@ -330,9 +282,7 @@ function CTASection() {
           <h2 className="text-[28px] sm:text-[40px] md:text-[56px] font-display font-medium tracking-[-0.03em] leading-[0.95] mb-6">
             Ready to take the
             <br />
-            <em className="font-serif italic font-normal text-white/40">
-              beginning seriously?
-            </em>
+            beginning seriously?
           </h2>
           <p className="text-[15px] md:text-[17px] text-white/50 font-medium leading-[1.6] max-w-md mb-10">
             Applications are currently open for the xHansa Fellowship and the

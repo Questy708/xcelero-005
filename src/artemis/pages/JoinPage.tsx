@@ -123,9 +123,9 @@ function HeroSection() {
           <h1 className="text-[36px] sm:text-[48px] md:text-[64px] lg:text-[80px] font-display font-medium tracking-[-0.03em] leading-[0.9] mb-6">
             Build where it
             <br />
-            <em className="font-serif italic font-normal text-[#111111]/40">
+            <span className="text-[#111111]/40">
               matters most
-            </em>
+            </span>
           </h1>
 
           <p className="text-[16px] md:text-[18px] leading-[1.7] text-[#111111]/60 font-medium max-w-lg">
@@ -189,9 +189,9 @@ function PathwaysSection() {
           </div>
           <h2 className="text-[32px] md:text-[48px] lg:text-[64px] font-display font-medium tracking-[-0.03em] leading-[0.9] mb-6">
             Four pathways,{" "}
-            <em className="font-serif italic font-normal text-[#111111]/40">
+            <span className="text-[#111111]/40">
               one Route
-            </em>
+            </span>
           </h2>
           <p className="text-[17px] md:text-[19px] text-[#111111]/50 font-medium leading-relaxed">
             Every role in the ecosystem is connected. Founders need capital,
@@ -256,7 +256,7 @@ function PathwayRow({
             <h3 className="text-[20px] md:text-[24px] lg:text-[28px] font-display font-medium tracking-tight group-hover:text-[#FF4D00] transition-colors">
               {pathway.title}
             </h3>
-            <p className="text-[13px] md:text-[15px] text-[#111111]/40 font-serif italic hidden sm:block">
+            <p className="text-[13px] md:text-[15px] text-[#111111]/40 hidden sm:block">
               {pathway.label}
             </p>
           </div>
@@ -342,9 +342,9 @@ function ProcessSection() {
           </div>
           <h2 className="text-[32px] md:text-[48px] lg:text-[60px] font-display font-medium tracking-tight leading-[1.05] mb-6">
             Three steps to the{" "}
-            <em className="font-serif italic font-normal text-[#111111]/40">
+            <span className="text-[#111111]/40">
               Route
-            </em>
+            </span>
           </h2>
           <p className="text-[17px] md:text-[19px] text-[#111111]/50 font-medium leading-relaxed">
             Our onboarding is deliberately rigorous — because the people who
@@ -436,9 +436,9 @@ function CTASection() {
           <h2 className="text-[28px] sm:text-[40px] md:text-[56px] font-display font-medium tracking-[-0.03em] leading-[0.95] mb-6">
             The map is already drawn.
             <br />
-            <em className="font-serif italic font-normal text-white/40">
+            <span className="text-white/40">
               Walk it.
-            </em>
+            </span>
           </h2>
           <p className="text-[15px] md:text-[17px] text-white/50 font-medium leading-[1.6] max-w-md mb-10">
             The Route connects 190 hubs across 63 countries. Whether

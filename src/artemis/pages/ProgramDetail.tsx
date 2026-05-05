@@ -1,14 +1,51 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "@/artemis/router";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, CheckCircle2, Plus, Minus, Users, Zap, Shield, Workflow, Activity, Globe, Target, Search as SearchIcon } from "lucide-react";
 import { Link } from "@/artemis/router";
 import { programsData } from "@/artemis/data/programs";
+import { venturesData } from "@/artemis/data/ventures";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Shield, Zap, Users, Activity, Workflow, Globe, Target, Search: SearchIcon,
+};
+
+/* ── Auto-play carousel images per program ── */
+const carouselImages: Record<string, string[]> = {
+  "xhansa-fellowship": [
+    "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80",
+  ],
+  "xcelero-accelerator": [
+    "https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80",
+  ],
+  "inception-studios": [
+    "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=800&q=80",
+  ],
+  "quest-fellowship": [
+    "https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
+  ],
+};
+
+/* ── Venture IDs per program for "From Idea to Company" section ── */
+const programVentureIds: Record<string, string[]> = {
+  "xhansa-fellowship": ["helios", "vulcan", "refract", "noma"],
+  "xcelero-accelerator": ["joule", "denari", "sankofa", "smelter"],
+  "inception-studios": ["civitas", "aegis", "atomica", "verdant"],
+  "quest-fellowship": ["allele", "ampere", "phylaxis", "azimuth"],
 };
 
 export function ProgramDetail() {
@@ -17,6 +54,29 @@ export function ProgramDetail() {
   const program = programsData.find((p) => p.id === id);
   const [activeSteps, setActiveSteps] = useState<number[]>([0, 1, 2]);
   const [activeFaq, setActiveFaq] = useState<number | null>(0);
+
+  // Carousel state
+  const images = (id && carouselImages[id]) || [];
+  const [leftIdx, setLeftIdx] = useState(0);
+  const [rightIdx, setRightIdx] = useState(1);
+
+  const nextSlide = useCallback(() => {
+    if (images.length === 0) return;
+    setLeftIdx((prev) => (prev + 1) % images.length);
+    setRightIdx((prev) => (prev + 1) % images.length);
+  }, [images.length]);
+
+  useEffect(() => {
+    if (images.length === 0) return;
+    const timer = setInterval(nextSlide, 4000);
+    return () => clearInterval(timer);
+  }, [images.length, nextSlide]);
+
+  // Ventures for this program
+  const ventureIds = (id && programVentureIds[id]) || [];
+  const programVentures = ventureIds
+    .map((vid) => venturesData.find((v) => v.id === vid))
+    .filter(Boolean) as typeof venturesData;
 
   if (!program) {
     return (
@@ -35,18 +95,16 @@ export function ProgramDetail() {
   return (
     <div className="bg-white text-[#1B1C1E] min-h-screen selection:bg-[#FF9CDF] selection:text-white pb-0 overflow-x-hidden">
       
-      <section className="pt-32 pb-12 px-6 lg:px-12 w-full max-w-[1400px] mx-auto">
-        <div className="flex flex-col lg:flex-row justify-between lg:items-end gap-8 mb-12">
-          <div className="max-w-2xl">
-             <h1 className="text-5xl md:text-7xl lg:text-[100px] font-display font-medium uppercase leading-[0.9] text-[#1B1C1E] tracking-tighter mb-8">
-                {program.title}
-             </h1>
-             <p className="text-lg text-[#1B1C1E]/60 max-w-lg leading-relaxed">
-                {program.tagline}
-             </p>
-          </div>
-          
-          <button className="inline-flex items-center justify-center gap-2 bg-[#1B1C1E] text-white px-8 py-4 rounded-full text-sm font-medium hover:bg-black transition-transform hover:scale-105 mb-2">
+      {/* ── HERO SECTION — Title on top, text below, button separate ── */}
+      <section className="pt-32 pb-16 px-6 lg:px-12 w-full max-w-[1400px] mx-auto">
+        <div className="max-w-3xl mb-12">
+          <h1 className="text-5xl md:text-7xl lg:text-[100px] font-display font-medium uppercase leading-[0.9] text-[#1B1C1E] tracking-tighter mb-8">
+            {program.title}
+          </h1>
+          <p className="text-lg md:text-xl text-[#1B1C1E]/60 max-w-xl leading-relaxed mb-8">
+            {program.desc}
+          </p>
+          <button className="inline-flex items-center justify-center gap-2 bg-[#1B1C1E] text-white px-8 py-4 rounded-full text-sm font-medium hover:bg-black transition-transform hover:scale-105">
             Start your company <svg width="18" height="15" viewBox="0 0 18 15" fill="none" xmlns="http://www.w3.org/2000/svg" className="ml-1"><path d="M11 1L17 7M17 7L11 13M17 7H0" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
           </button>
         </div>
@@ -68,6 +126,7 @@ export function ProgramDetail() {
       <div className="w-full max-w-[1400px] mx-auto px-6 lg:px-12 flex flex-wrap justify-center items-center gap-4 mb-24 z-40 bg-white">
           <a href="#our-track-record" className="px-6 py-3 rounded-full bg-[#FAFAFA] text-[#1B1C1E] text-sm font-medium hover:bg-[#F4F4F5] transition-colors border border-transparent hover:border-[#E5E7EB]">Our track record</a>
           <a href="#how-we-help" className="px-6 py-3 rounded-full bg-[#FAFAFA] text-[#1B1C1E] text-sm font-medium hover:bg-[#F4F4F5] transition-colors border border-transparent hover:border-[#E5E7EB]">How we help you</a>
+          <a href="#startup-ideas" className="px-6 py-3 rounded-full bg-[#FAFAFA] text-[#1B1C1E] text-sm font-medium hover:bg-[#F4F4F5] transition-colors border border-transparent hover:border-[#E5E7EB]">Startup ideas</a>
           <a href="#faq" className="px-6 py-3 rounded-full bg-[#FAFAFA] text-[#1B1C1E] text-sm font-medium hover:bg-[#F4F4F5] transition-colors border border-transparent hover:border-[#E5E7EB]">FAQ</a>
       </div>
 
@@ -78,7 +137,7 @@ export function ProgramDetail() {
              <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#1B1C1E]/60">Our Track Record</span>
           </div>
           <p className="text-2xl lg:text-3xl max-w-3xl font-medium leading-relaxed text-[#1B1C1E]">
-            Founders who build with {program.title} don't just start companies, they build category leaders.
+            Founders who build with {program.title} don&apos;t just start companies, they build category leaders.
           </p>
         </div>
 
@@ -147,11 +206,10 @@ export function ProgramDetail() {
          </div>
       </section>
 
-      {/* An Unfair Starting Line — with 6 features + photo collage */}
+      {/* ── An Unfair Starting Line — 6 features + auto-play photo collage ── */}
       {(program.features && program.features.length > 0) && (
         <section id="what-you-get" className="py-24 lg:py-32 px-6 lg:px-12 bg-[#F9F9F9]">
            <div className="max-w-[1400px] mx-auto">
-              {/* Program-specific header */}
               <div className="mb-16 md:mb-20">
                 <div className="flex items-center mb-6">
                   <span className="text-[#FF4D00] text-[10px] mr-2">&#9679;</span>
@@ -162,7 +220,6 @@ export function ProgramDetail() {
                 </h2>
               </div>
 
-              {/* 6 features in a 3-column grid */}
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-16 mb-20 md:mb-28">
                  {program.features.map((feature, i) => {
                    const IconComponent = iconMap[feature.icon || 'Shield'] || Shield;
@@ -180,17 +237,24 @@ export function ProgramDetail() {
                  })}
               </div>
 
-              {/* Photo collage — two-column layout matching screenshot */}
-              {program.unfairAdvantageImages && (
+              {/* Auto-play photo collage */}
+              {images.length >= 2 && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
-                  {/* Left column: image on top + testimonial block below */}
+                  {/* Left column: auto-play image + testimonial */}
                   <div className="flex flex-col">
-                    <div className="aspect-square overflow-hidden">
-                      <img
-                        src={program.unfairAdvantageImages.left}
-                        alt={`${program.title} program in action`}
-                        className="w-full h-full object-cover"
-                      />
+                    <div className="aspect-square overflow-hidden relative">
+                      <AnimatePresence mode="wait">
+                        <motion.img
+                          key={leftIdx}
+                          src={images[leftIdx]}
+                          alt={`${program.title} program in action`}
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.8 }}
+                          className="w-full h-full object-cover absolute inset-0"
+                        />
+                      </AnimatePresence>
                     </div>
                     {program.testimonial && (
                       <div className="bg-[#EFEFEF] p-8 md:p-10 flex-1 flex flex-col justify-between">
@@ -220,13 +284,20 @@ export function ProgramDetail() {
                     )}
                   </div>
 
-                  {/* Right column: single large portrait photo */}
-                  <div className="aspect-square md:aspect-auto md:min-h-[600px] overflow-hidden">
-                    <img
-                      src={program.unfairAdvantageImages.right}
-                      alt={`${program.title} community`}
-                      className="w-full h-full object-cover"
-                    />
+                  {/* Right column: auto-play image */}
+                  <div className="aspect-square md:aspect-auto md:min-h-[600px] overflow-hidden relative">
+                    <AnimatePresence mode="wait">
+                      <motion.img
+                        key={rightIdx}
+                        src={images[rightIdx]}
+                        alt={`${program.title} community`}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.8 }}
+                        className="w-full h-full object-cover absolute inset-0"
+                      />
+                    </AnimatePresence>
                   </div>
                 </div>
               )}
@@ -234,16 +305,20 @@ export function ProgramDetail() {
         </section>
       )}
 
-      {/* Ideas looking for founders */}
+      {/* ── STARTUP IDEAS — 6 cards ── */}
       {(program.ideas && program.ideas.length > 0) && (
-        <section id="ideas" className="py-24 lg:py-32 px-6 lg:px-12 max-w-[1400px] mx-auto bg-white">
-           <div className="flex flex-col lg:flex-row justify-between lg:items-end gap-12 mb-16">
-              <h2 className="text-5xl md:text-[80px] lg:text-[100px] font-display font-medium leading-[0.8] text-[#1B1C1E] uppercase tracking-tighter max-w-3xl">
-                 IDEAS LOOKING FOR FOUNDERS
-              </h2>
-              <p className="text-lg text-[#1B1C1E]/60 max-w-md font-medium leading-relaxed pb-2">
-                 Pick a problem worth solving. We've done the research, now we're looking for the right people to build it.
-              </p>
+        <section id="startup-ideas" className="py-24 lg:py-32 px-6 lg:px-12 max-w-[1400px] mx-auto bg-white">
+           <div className="mb-16 md:mb-20">
+             <div className="flex items-center mb-6">
+               <span className="text-[#FF4D00] text-[10px] mr-2">&#9679;</span>
+               <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#1B1C1E]/60">Opportunity Pipeline</span>
+             </div>
+             <h2 className="text-4xl md:text-[64px] lg:text-[80px] font-display font-medium leading-[0.9] text-[#1B1C1E] uppercase tracking-tighter mb-4">
+               STARTUP IDEAS
+             </h2>
+             <p className="text-lg text-[#1B1C1E]/60 max-w-lg font-medium leading-relaxed">
+               Pick a problem worth solving. We&apos;ve done the research, now we&apos;re looking for the right people to build it.
+             </p>
            </div>
 
            <div className="grid md:grid-cols-2 lg:grid-cols-3 border-t border-l border-[#1B1C1E]/10 bg-[#FAFAFA]">
@@ -275,53 +350,67 @@ export function ProgramDetail() {
         </section>
       )}
 
-      {/* From Idea to Company */}
-      {(program.companies && program.companies.length > 0) && (
+      {/* ── FROM IDEA TO COMPANY — 4 ventures from ventures data ── */}
+      {programVentures.length > 0 && (
         <section className="py-24 lg:py-32 px-6 lg:px-12 max-w-[1400px] mx-auto bg-white mb-16 relative">
            <div className="mb-16">
-              <h2 className="text-5xl md:text-[80px] lg:text-[100px] font-display font-medium leading-[0.8] text-[#1B1C1E] uppercase tracking-tighter mb-8">
+             <div className="flex items-center mb-6">
+               <span className="text-[#FF4D00] text-[10px] mr-2">&#9679;</span>
+               <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#1B1C1E]/60">Portfolio</span>
+             </div>
+              <h2 className="text-4xl md:text-[64px] lg:text-[80px] font-display font-medium leading-[0.9] text-[#1B1C1E] uppercase tracking-tighter mb-4">
                  FROM IDEA TO COMPANY
               </h2>
-              <p className="text-lg text-[#1B1C1E]/60 max-w-md font-medium leading-relaxed pb-2">
+              <p className="text-lg text-[#1B1C1E]/60 max-w-md font-medium leading-relaxed">
                  See the companies that started as just an idea here and grew into category leaders.
               </p>
            </div>
 
-           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {program.companies.map((company, i) => (
-                 <div key={i} className="flex flex-col group">
-                    <div className="bg-[#111111] text-white p-10 flex flex-col justify-between min-h-[360px]">
-                       <div>
-                          <h3 className="text-4xl font-display font-medium mb-6 uppercase tracking-tighter">{company.name}</h3>
-                          <p className="text-xl leading-relaxed italic text-white/90">Imagine if {company.desc}</p>
+           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {programVentures.map((venture) => venture && (
+                 <Link key={venture.id} to={`/ventures/${venture.id}`} className="group block">
+                   <div className="relative bg-[#111111] text-white overflow-hidden transition-all duration-200 group-hover:scale-[1.02] group-hover:ring-1 group-hover:ring-[#FF4D00] group-hover:brightness-110">
+                     <div className="p-4 pb-3">
+                       <div className="flex items-start justify-between gap-2">
+                         <div className="min-w-0 flex-1">
+                           <h3 className="text-sm font-display font-bold text-white leading-tight truncate">
+                             {venture.name}
+                           </h3>
+                           <span className="text-[10px] font-mono text-white/50 tracking-wider mt-1 block">
+                             {venture.code}
+                           </span>
+                         </div>
                        </div>
-                       <div className="w-12 h-12 flex items-center justify-center bg-[#FF4D00] text-xl font-bold uppercase">
-                          {company.name[0]}
+                       <div className="mt-2.5">
+                         <span className="inline-block px-2 py-0.5 bg-white/10 text-[9px] font-mono uppercase tracking-widest text-white/70">
+                           {venture.vertical}
+                         </span>
                        </div>
-                    </div>
-                    
-                    <div className="bg-[#F9F9F9] p-8 border border-[#111111]/10 flex-col">
-                       {[ 
-                          {l: 'Focus', v: company.focus},
-                          {l: 'Field', v: company.field},
-                          {l: 'Funding', v: company.funding},
-                          {l: 'Team Size', v: company.teamSize},
-                          {l: 'Categories', v: company.categories},
-                          {l: 'Location', v: company.location},
-                       ].map(item => (
-                          <div key={item.l} className="flex items-baseline border-b border-[#111111]/10 py-3">
-                             <dt className="w-24 text-[11px] font-mono uppercase text-[#111111]/40">{item.l}</dt>
-                             <dd className="flex-1 text-[15px] font-medium text-[#111111]">{item.v}</dd>
-                          </div>
-                       ))}
-                    </div>
-                 </div>
+                     </div>
+                     <div className="px-4 pb-3">
+                       <p className="text-[11px] text-white/70 leading-relaxed line-clamp-2">
+                         {venture.solution}
+                       </p>
+                     </div>
+                     <div className="px-4 pb-4 pt-1">
+                       <span className="text-[9px] font-mono uppercase tracking-widest text-white/30 block mb-0.5">
+                         Anchor Partners
+                       </span>
+                       <span className="text-[11px] text-white/60 leading-snug line-clamp-1 block">
+                         {venture.anchorPartners}
+                       </span>
+                     </div>
+                     <div className="absolute bottom-3 right-3 w-8 h-8 bg-[#FF4D00] flex items-center justify-center font-display font-bold text-sm text-white">
+                       {venture.name.charAt(0)}
+                     </div>
+                   </div>
+                 </Link>
               ))}
            </div>
         </section>
       )}
 
-      {/* Is for you if */}
+      {/* ── Is for you if ── */}
       {(program.isForYouIf && program.isForYouIf.length > 0) && (
         <section className="relative py-32 lg:py-40 bg-[#1B1C1E] text-white px-6 lg:px-12 overflow-hidden">
           <div className="absolute inset-0 opacity-40 mix-blend-overlay">
@@ -359,11 +448,11 @@ export function ProgramDetail() {
         </section>
       )}
 
-      {/* FAQ */}
+      {/* ── FAQ ── */}
       {(program.faqs && program.faqs.length > 0) && (
         <section id="faq" className="py-24 lg:py-32 px-6 lg:px-12 max-w-[1400px] mx-auto border-t border-[#1B1C1E]/10">
            <div className="grid lg:grid-cols-12 gap-16 lg:gap-24 items-start">
-              <div className="lg:col-span-5 lg:sticky lg:top-32">
+              <div className="lg:col-span-5 lg:sticky lg:top-32 self-start">
                  <div>
                     <div className="flex items-center mb-6">
                       <span className="text-[#FF4D00] text-[10px] mr-2">&#9679;</span>
@@ -412,7 +501,7 @@ export function ProgramDetail() {
         </section>
       )}
       
-      {/* Build the exceptional today Footer Banner */}
+      {/* ── Build the exceptional today Footer Banner ── */}
       <section className="relative h-[800px] w-full flex items-center justify-center overflow-hidden">
          <div className="absolute inset-0 bg-[#1B1C1E]">
             <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=2070&auto=format&fit=crop" alt="Build" className="w-full h-full object-cover opacity-30 mix-blend-luminosity" />

@@ -198,7 +198,7 @@ function PreambleSection() {
 
           <h2 className="text-[32px] sm:text-[44px] md:text-[56px] lg:text-[64px] font-display font-medium tracking-[-0.03em] leading-[0.95] mb-12">
             The map of the world is a{" "}
-            <em className="font-serif italic font-normal text-[#FF4D00]">lie</em>.
+            <span className="text-[#FF4D00]">lie</span>.
           </h2>
 
           <div className="space-y-8 text-lg md:text-xl leading-[1.8] text-[#111111]/60 font-medium">
@@ -215,7 +215,7 @@ function PreambleSection() {
               protocols for trade, law, and mutual defense. The League lasted 300
               years and made its member cities the wealthiest in Europe. Not
               through conquest, but through{" "}
-              <em className="font-serif italic">flow</em>.
+              <span>flow</span>.
             </p>
             <p>
               The Routes are the Hanseatic League, rebuilt for the 21st century.
@@ -594,7 +594,7 @@ function LegDetailSection({
             {leg.name}
           </h2>
           <div className="flex flex-wrap items-center gap-4 text-[#111111]/50">
-            <span className="text-lg font-display font-medium italic font-serif">
+            <span className="text-lg font-display font-medium">
               {leg.subtitle}
             </span>
             <span className="text-[11px] font-mono font-bold tracking-widest uppercase px-3 py-1 border border-[#111111]/10">
@@ -621,7 +621,7 @@ function LegDetailSection({
               Historical Anchor
             </span>
           </div>
-          <p className="text-[18px] md:text-[20px] leading-[1.8] text-[#111111]/70 font-medium max-w-3xl font-serif italic">
+          <p className="text-[18px] md:text-[20px] leading-[1.8] text-[#111111]/70 font-medium max-w-3xl">
             {leg.historicalAnchor}
           </p>
         </div>
@@ -726,7 +726,7 @@ function LegDetailSection({
               <div className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-[#FF4D00] mb-3">
                 Commons Feast
               </div>
-              <p className="text-sm text-[#111111]/60 font-medium leading-[1.7] font-serif italic">
+              <p className="text-sm text-[#111111]/60 font-medium leading-[1.7]">
                 {leg.culturalWeaving.commonsFeast}
               </p>
             </div>
@@ -734,7 +734,7 @@ function LegDetailSection({
               <div className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-[#FF4D00] mb-3">
                 Heritage Walk
               </div>
-              <p className="text-sm text-[#111111]/60 font-medium leading-[1.7] font-serif italic">
+              <p className="text-sm text-[#111111]/60 font-medium leading-[1.7]">
                 {leg.culturalWeaving.heritageWalk}
               </p>
             </div>
@@ -742,7 +742,7 @@ function LegDetailSection({
               <div className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-[#FF4D00] mb-3">
                 Ritual Closing
               </div>
-              <p className="text-sm text-[#111111]/60 font-medium leading-[1.7] font-serif italic">
+              <p className="text-sm text-[#111111]/60 font-medium leading-[1.7]">
                 {leg.culturalWeaving.ritualClosing}
               </p>
             </div>
@@ -874,9 +874,9 @@ function JourneySection() {
           </span>
           <h2 className="text-[32px] sm:text-[44px] md:text-[56px] lg:text-[64px] font-display font-medium tracking-[-0.03em] leading-[0.95] mb-6">
             Annual Cohort<br />
-            <em className="font-serif italic font-normal text-[#111111]/40">
+            <span className="text-[#111111]/40">
               Architecture
-            </em>
+            </span>
           </h2>
           <p className="text-lg md:text-xl text-[#111111]/50 font-medium leading-relaxed max-w-2xl mb-16">
             The Routes run on climate, not calendar. Each leg is timed to

@@ -36,7 +36,7 @@ export function ReviewSection({
                  </div>
               </div>
               <h3 className="text-4xl md:text-[44px] font-display font-medium tracking-tight mb-6 leading-[1.1] group-hover:text-[#FF4D00] transition-colors">{insightsData[0].title}</h3>
-              <p className="text-[22px] text-[#111111]/70 font-serif leading-relaxed text-balance">
+              <p className="text-[22px] text-[#111111]/70 leading-relaxed text-balance">
                 {insightsData[0].summary}
               </p>
             </Link>

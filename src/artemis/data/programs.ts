@@ -112,7 +112,8 @@ export const programsData: ProgramDetail[] = [
       { partner: "Strategic Lead", title: "PowerGrid", desc: "Peer-to-peer energy sharing for micro-grids in sub-Saharan Africa. Enables surplus solar redistribution between adjacent settlements. [Energy Systems]", partnerImage: "https://i.pravatar.cc/100?img=11" },
       { partner: "Command Tech", title: "MediLink", desc: "Cold-chain infrastructure for last-mile pharmaceutical delivery via autonomous ground vehicles. Active in 12 rural districts. [Health/Mobility]", partnerImage: "https://i.pravatar.cc/100?img=12" },
       { partner: "Field Ops Lead", title: "AgriVault", desc: "Blockchain-verified seed bank and crop insurance for smallholder farmers. Micro-premiums auto-deducted at harvest. [Food & Agriculture]", partnerImage: "https://i.pravatar.cc/100?img=19" },
-      { partner: "Infrastructure Dir.", title: "CivicMesh", desc: "Decentralized mesh networking for off-grid communication in disaster zones. Zero internet dependency. [Data & Intelligence]", partnerImage: "https://i.pravatar.cc/100?img=20" }
+      { partner: "Infrastructure Dir.", title: "CivicMesh", desc: "Decentralized mesh networking for off-grid communication in disaster zones. Zero internet dependency. [Data & Intelligence]", partnerImage: "https://i.pravatar.cc/100?img=20" },
+      { partner: "Ops Commander", title: "EduForge", desc: "Deployable maker-space containers with CNC, 3D printing, and electronics labs for rapid prototyping in underserved regions. 90-day deployment cycle. [Education & Human Capital]", partnerImage: "https://i.pravatar.cc/100?img=27" }
     ],
     testimonial: {
       quote: "The Hansa model is fundamentally a military-grade knowledge-deployment pipeline. It's the only way to build infrastructure at the scale required for 171 African nations.",
@@ -213,7 +214,8 @@ export const programsData: ProgramDetail[] = [
       { partner: "Venture Partner", title: "FinFlow", desc: "Cross-border settlement layer for SMEs using liquidity pools and AI risk modeling. Reduces settlement time from 5 days to 4 hours.", partnerImage: "https://i.pravatar.cc/100?img=13" },
       { partner: "Investment Director", title: "HealthSync", desc: "Remote diagnostics platform connecting rural clinics to specialist hubs via satellite link. Active in 3 countries, 200+ clinics.", partnerImage: "https://i.pravatar.cc/100?img=14" },
       { partner: "Syndicate Lead", title: "EduBridge", desc: "Adaptive learning infrastructure for refugee and displaced populations. Offline-first with mesh sync capabilities.", partnerImage: "https://i.pravatar.cc/100?img=21" },
-      { partner: "Portfolio Lead", title: "LogiChain", desc: "Predictive logistics orchestration for emerging market supply chains. AI-driven route optimization reducing spoilage by 40%.", partnerImage: "https://i.pravatar.cc/100?img=22" }
+      { partner: "Portfolio Lead", title: "LogiChain", desc: "Predictive logistics orchestration for emerging market supply chains. AI-driven route optimization reducing spoilage by 40%.", partnerImage: "https://i.pravatar.cc/100?img=22" },
+      { partner: "Capital Partner", title: "GreenLedger", desc: "Carbon credit verification platform using satellite imagery and IoT sensors for emerging market offset projects. Real-time MRV at 80% lower cost.", partnerImage: "https://i.pravatar.cc/100?img=28" }
     ],
     testimonial: {
       quote: "xCelero isn't just an accelerator; it's a partnership. They provided the capital and mentorship we needed to go from a prototype to a category leader in record time.",
@@ -303,7 +305,8 @@ export const programsData: ProgramDetail[] = [
       { partner: "Studio Lead", title: "CivicID v2", desc: "Next-gen zero-knowledge identity protocol for sovereign governance. Enables privacy-preserving citizen verification at national scale.", partnerImage: "https://i.pravatar.cc/100?img=15" },
       { partner: "Gov Partner", title: "TaxStack", desc: "Automated VAT collection and reconciliation for digital-first emerging economies. Reduces leakage by 60% in pilot markets.", partnerImage: "https://i.pravatar.cc/100?img=16" },
       { partner: "Enterprise Lead", title: "GridOS", desc: "AI-powered grid management platform for national utilities. Predictive load balancing reducing outages by 35%.", partnerImage: "https://i.pravatar.cc/100?img=23" },
-      { partner: "Research Dir.", title: "MedForge", desc: "Decentralized pharmaceutical manufacturing platform for essential medicines. Certified GMP micro-factories deployable in 90 days.", partnerImage: "https://i.pravatar.cc/100?img=24" }
+      { partner: "Research Dir.", title: "MedForge", desc: "Decentralized pharmaceutical manufacturing platform for essential medicines. Certified GMP micro-factories deployable in 90 days.", partnerImage: "https://i.pravatar.cc/100?img=24" },
+      { partner: "Venture Architect", title: "TradeRoute", desc: "Digital trade corridor platform connecting African SMEs to EU procurement pipelines. Compliance-as-a-service for cross-border B2B transactions.", partnerImage: "https://i.pravatar.cc/100?img=29" }
     ],
     testimonial: {
       quote: "The Studio model effectively mitigates early-stage risks. It's about becoming a high-velocity company creation machine.",
@@ -398,7 +401,8 @@ export const programsData: ProgramDetail[] = [
       { partner: "Chief Scientist", title: "NanoFilter", desc: "Carbon-nanotube based filtration systems for industrial wastewater recycling. 99.9% contaminant removal at 10x lower energy cost.", partnerImage: "https://i.pravatar.cc/100?img=17" },
       { partner: "Research Lead", title: "BioSustain", desc: "Engineered microbes for accelerated plastic degradation in oceanic environments. Field-tested across 3 marine zones.", partnerImage: "https://i.pravatar.cc/100?img=18" },
       { partner: "Lab Director", title: "QuantumSense", desc: "Room-temperature quantum sensors for mineral exploration. Replaces seismic surveys with atomic-scale precision.", partnerImage: "https://i.pravatar.cc/100?img=25" },
-      { partner: "Fellow Lead", title: "HelioStore", desc: "Molten-salt thermal battery for 48-hour solar energy storage at $0.02/kWh. Enables baseload solar for off-grid industrial applications.", partnerImage: "https://i.pravatar.cc/100?img=26" }
+      { partner: "Fellow Lead", title: "HelioStore", desc: "Molten-salt thermal battery for 48-hour solar energy storage at $0.02/kWh. Enables baseload solar for off-grid industrial applications.", partnerImage: "https://i.pravatar.cc/100?img=26" },
+      { partner: "IP Strategist", title: "GenomeVault", desc: "Sovereign genomic data infrastructure for African populations. Privacy-preserving federated learning for drug discovery without data export.", partnerImage: "https://i.pravatar.cc/100?img=30" }
     ],
     testimonial: {
       quote: "Quest Fellowship provides the crucible for technical translation. We turn the lab's potential into physical reality.",

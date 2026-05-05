@@ -113,7 +113,7 @@ export function Ventures() {
         <h1 className="text-[50px] md:text-[80px] lg:text-[100px] leading-[0.9] font-display font-medium tracking-tight mb-8">
           We invest in companies long before anyone knows their name.
         </h1>
-        <div className="text-xl md:text-2xl text-[#111111]/50 font-medium mb-20 italic font-serif">
+        <div className="text-xl md:text-2xl text-[#111111]/50 font-medium mb-20">
           <p>(Often before they even have one.)</p>
         </div>
 
