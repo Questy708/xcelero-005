@@ -113,17 +113,27 @@ export function ProgramDetail() {
           </div>
         </div>
         
-        <div className="w-full relative overflow-hidden aspect-[2.5/1] bg-gradient-to-r from-[#D7A8F9] via-[#FF9C8E] to-[#FFA07A] flex items-center justify-center">
-            <div className="absolute left-16 md:left-32 text-white font-mono text-sm md:text-base font-bold tracking-[0.2em] z-10">FROM 0</div>
-            <div className="relative w-48 h-48 md:w-64 md:h-64 flex items-center justify-center opacity-80">
-                <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full opacity-60">
-                    <path d="M100 0L186.6 50V150L100 200L13.4 150V50L100 0Z" stroke="white" strokeWidth="1"/>
+        <div className="w-full relative overflow-hidden aspect-[2.5/1]">
+            <img
+              src={program.image}
+              alt={program.title}
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#111111]/70 via-[#111111]/30 to-[#111111]/70" />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="text-center">
+                <div className="text-white font-mono text-sm md:text-base font-bold tracking-[0.3em] mb-4 opacity-70">FROM 0</div>
+                <div className="w-16 h-16 md:w-24 md:h-24 mx-auto flex items-center justify-center opacity-50">
+                  <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
+                    <path d="M100 0L186.6 50V150L100 200L13.4 150V50L100 0Z" stroke="white" strokeWidth="1.5"/>
                     <path d="M100 100L186.6 50" stroke="white" strokeWidth="1"/>
                     <path d="M100 100V200" stroke="white" strokeWidth="1"/>
                     <path d="M100 100L13.4 50" stroke="white" strokeWidth="1"/>
-                </svg>
+                  </svg>
+                </div>
+                <div className="text-white font-mono text-sm md:text-base font-bold tracking-[0.3em] mt-4 opacity-70">TO 1</div>
+              </div>
             </div>
-            <div className="absolute right-16 md:right-32 text-white font-mono text-sm md:text-base font-bold tracking-[0.2em] z-10">TO 1</div>
         </div>
       </section>
 

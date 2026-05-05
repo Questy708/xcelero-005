@@ -553,3 +553,96 @@ export const routeMetrics = {
   hubs: 212,
   countries: 63,
 };
+
+/* ── Arc Pricing ── */
+
+export interface ArcPricing {
+  legId: string;
+  pricePerPerson: number;
+  solidarityRate: number;
+  durationWeeks: number;
+  scholarshipsPerDeparture: number;
+  inclusions: string[];
+}
+
+export const arcPricing: ArcPricing[] = [
+  {
+    legId: "gulf-of-guinea",
+    pricePerPerson: 3800,
+    solidarityRate: 2800,
+    durationWeeks: 8,
+    scholarshipsPerDeparture: 3,
+    inclusions: ["Port access credentials", "Market immersion program", "Mobile money API sandbox", "Local operator network access", "Shared workspace in 5 hubs", "Cultural weaving program", "Route deal sprint materials"],
+  },
+  {
+    legId: "sahel-band",
+    pricePerPerson: 4200,
+    solidarityRate: 3100,
+    durationWeeks: 7,
+    scholarshipsPerDeparture: 4,
+    inclusions: ["Desert transit logistics", "Mesh-network deployment kit", "Climate data sovereignty tools", "Humanitarian corridor access", "Pastoral community immersion", "Heritage walk program", "Emergency protocol training"],
+  },
+  {
+    legId: "east-african",
+    pricePerPerson: 4500,
+    solidarityRate: 3300,
+    durationWeeks: 8,
+    scholarshipsPerDeparture: 3,
+    inclusions: ["Corridor API access", "M-Pesa integration sandbox", "Cross-border freight tracking", "Agricultural pricing data feed", "Indian Ocean port access", "Swahili cultural immersion", "Tech hub coworking in 5 cities"],
+  },
+  {
+    legId: "central-african",
+    pricePerPerson: 5200,
+    solidarityRate: 3800,
+    durationWeeks: 7,
+    scholarshipsPerDeparture: 4,
+    inclusions: ["River logistics coordination", "Mineral traceability toolkit", "Biodiversity data commons access", "Offline-first digital tools", "Rainforest immersion program", "Community research partnerships", "Emergency medical kit"],
+  },
+  {
+    legId: "southern-arc",
+    pricePerPerson: 5800,
+    solidarityRate: 4200,
+    durationWeeks: 8,
+    scholarshipsPerDeparture: 2,
+    inclusions: ["Rail corridor access pass", "Energy-resilient manufacturing lab", "Mining-to-agri transition program", "Multi-currency settlement tools", "Victoria Falls heritage experience", "Copperbelt industrial tour", "Skills transfer workshops"],
+  },
+  {
+    legId: "north-africa-global",
+    pricePerPerson: 7500,
+    solidarityRate: 5500,
+    durationWeeks: 10,
+    scholarshipsPerDeparture: 2,
+    inclusions: ["Sovereign data routing lab", "Regulatory harmonization toolkit", "Diaspora investment network access", "Maritime logistics optimization", "Mediterranean port authority access", "Global gateway connections", "Compass ceremony program", "Year-end deal flow acceleration"],
+  },
+];
+
+export const fullRoutePricing = {
+  pricePerPerson: 22000,
+  solidarityRate: 16000,
+  durationMonths: 12,
+  inclusions: [
+    "All 6 arcs — full circumnavigation",
+    "Lifetime Xcitizen ledger access",
+    "Xcitizen status and credential",
+    "Custom route compass",
+    "212 hub access credentials",
+    "Complete route deal portfolio",
+    "Cultural weaving across all 6 arcs",
+    "Global operator network membership",
+    "Hanseatic Commons IP access",
+    "Alumni economic carry participation",
+    "Emergency extraction protocol",
+    "Post-route venture support (6 months)",
+  ],
+};
+
+/* ── Arc Image Paths ── */
+
+export const arcImages: Record<string, string[]> = {
+  "gulf-of-guinea": ["/routes/gulf-of-guinea-1.png"],
+  "sahel-band": ["/routes/sahel-1.png"],
+  "east-african": ["/routes/east-african-1.png"],
+  "central-african": ["/routes/central-african-1.png"],
+  "southern-arc": ["/routes/southern-arc-1.png"],
+  "north-africa-global": ["/routes/north-africa-1.png"],
+};

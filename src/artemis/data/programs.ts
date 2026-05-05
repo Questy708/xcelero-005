@@ -127,7 +127,7 @@ export const programsData: ProgramDetail[] = [
     ],
     icon: Globe,
     color: "bg-[#111111]",
-    image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80",
+    image: "/programs/xhansa-hero.png",
     link: "/programs/the-routes"
   },
   {
@@ -229,7 +229,7 @@ export const programsData: ProgramDetail[] = [
     ],
     icon: Zap,
     color: "bg-[#FFD700]",
-    image: "https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&w=1200&q=80",
+    image: "/programs/xcelero-hero.png",
     link: "/programs/xcelero-accelerator"
   },
   {
@@ -319,7 +319,7 @@ export const programsData: ProgramDetail[] = [
     ],
     icon: Target,
     color: "bg-[#00C3C3]",
-    image: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80",
+    image: "/programs/inception-hero.png",
     link: "/programs/inception-studios"
   },
   {
@@ -415,7 +415,7 @@ export const programsData: ProgramDetail[] = [
     ],
     icon: Search,
     color: "bg-[#6366F1]",
-    image: "https://images.unsplash.com/photo-1532187863486-abf9d39d6618?auto=format&fit=crop&w=1200&q=80",
+    image: "/programs/quest-hero.png",
     link: "/programs/quest-fellowship"
   }
 ];

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useCallback, useMemo } from "react";
+import { useRef, useState } from "react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import {
   ArrowRight,
@@ -16,9 +16,22 @@ import {
   Compass,
   Flame,
   Anchor,
+  Check,
+  Globe,
+  Building2,
+  Route,
+  UserCheck,
+  Sparkles,
 } from "lucide-react";
 import { Link } from "@/artemis/router";
-import { routeLegs, annualSchedule, routeMetrics } from "@/artemis/data/routes";
+import {
+  routeLegs,
+  annualSchedule,
+  routeMetrics,
+  arcPricing,
+  fullRoutePricing,
+  arcImages,
+} from "@/artemis/data/routes";
 import type { RouteLeg, KeyCity } from "@/artemis/data/routes";
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -30,13 +43,17 @@ const SVG_W = 700;
 const SVG_H = 720;
 
 function project(lat: number, lng: number) {
-  const x = ((lng - MAP_BOUNDS.lngMin) / (MAP_BOUNDS.lngMax - MAP_BOUNDS.lngMin)) * SVG_W;
-  const y = ((MAP_BOUNDS.latMax - lat) / (MAP_BOUNDS.latMax - MAP_BOUNDS.latMin)) * SVG_H;
+  const x =
+    ((lng - MAP_BOUNDS.lngMin) / (MAP_BOUNDS.lngMax - MAP_BOUNDS.lngMin)) *
+    SVG_W;
+  const y =
+    ((MAP_BOUNDS.latMax - lat) / (MAP_BOUNDS.latMax - MAP_BOUNDS.latMin)) *
+    SVG_H;
   return { x, y };
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   AFRICA SVG OUTLINE — Simplified but recognizable
+   AFRICA SVG OUTLINE
    ══════════════════════════════════════════════════════════════════════════ */
 
 function AfricaOutline({ className }: { className?: string }) {
@@ -114,8 +131,17 @@ export function RoutesPage() {
     <div className="bg-[#FAFAFA] text-[#111111]">
       <HeroSection />
       <PreambleSection />
-      <MapAndLegsSection activeLeg={activeLeg} setActiveLeg={setActiveLeg} />
+      <WhyThisMattersSection />
+      <InteractiveMapSection
+        activeLeg={activeLeg}
+        setActiveLeg={setActiveLeg}
+      />
+      <ArcSections
+        activeLeg={activeLeg}
+        setActiveLeg={setActiveLeg}
+      />
       <JourneySection />
+      <PricingSection />
       <InvitationSection />
     </div>
   );
@@ -130,6 +156,14 @@ function HeroSection() {
 
   return (
     <section className="relative bg-[#111111] text-white pt-24 pb-24 md:pt-32 md:pb-32 px-6 md:px-12 lg:px-20 overflow-hidden">
+      {/* Background image */}
+      <div className="absolute inset-0 pointer-events-none">
+        <img
+          src="/routes/world-map-hero.png"
+          alt=""
+          className="w-full h-full object-cover opacity-[0.08]"
+        />
+      </div>
       {/* Subtle orange glow */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-[#FF4D00] opacity-[0.06] rounded-full blur-[150px]" />
@@ -143,7 +177,8 @@ function HeroSection() {
         >
           <div className="w-3 h-3 bg-[#FF4D00] mb-10" />
           <h1 className="text-[64px] sm:text-[80px] md:text-[100px] lg:text-[130px] leading-[0.85] font-display font-medium tracking-tight mb-8 uppercase">
-            The<br />Routes.
+            The<br />
+            Routes.
           </h1>
           <p className="text-xl md:text-2xl lg:text-3xl leading-relaxed text-white/40 font-medium max-w-2xl mb-16">
             The Circulatory System of the World.
@@ -214,8 +249,7 @@ function PreambleSection() {
               nation — they built a network of 190 cities connected by shared
               protocols for trade, law, and mutual defense. The League lasted 300
               years and made its member cities the wealthiest in Europe. Not
-              through conquest, but through{" "}
-              <span>flow</span>.
+              through conquest, but through <span>flow</span>.
             </p>
             <p>
               The Routes are the Hanseatic League, rebuilt for the 21st century.
@@ -228,7 +262,9 @@ function PreambleSection() {
           <div className="mt-16 pt-16 border-t border-[#111111]/10">
             <p className="text-[22px] sm:text-[28px] md:text-[32px] font-display font-medium tracking-[-0.02em] leading-[1.2] text-[#111111]">
               You can&apos;t change the world if you haven&apos;t seen it.{" "}
-              <span className="text-[#FF4D00]">{routeMetrics.countries} countries.</span>{" "}
+              <span className="text-[#FF4D00]">
+                {routeMetrics.countries} countries.
+              </span>{" "}
               <span className="text-[#FF4D00]">{routeMetrics.hubs} hubs.</span>{" "}
               One journey.
             </p>
@@ -240,74 +276,129 @@ function PreambleSection() {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   MAP + LEG DETAILS SECTION
+   WHY THIS MATTERS SECTION
    ══════════════════════════════════════════════════════════════════════════ */
-function MapAndLegsSection({
-  activeLeg,
-  setActiveLeg,
-}: {
-  activeLeg: string | null;
-  setActiveLeg: (id: string | null) => void;
-}) {
+function WhyThisMattersSection() {
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once: true, margin: "-80px" });
+
+  const stats = [
+    { value: "68+", label: "Countries", icon: Globe },
+    { value: "190", label: "Hub Cities", icon: Building2 },
+    { value: "6", label: "Arcs", icon: Route },
+    { value: "100", label: "Xcitizens/yr", icon: UserCheck },
+  ];
+
   return (
-    <section className="relative">
-      {/* Section label */}
-      <div className="py-12 md:py-16 px-6 md:px-12 lg:px-20 border-b border-[#111111]/10">
-        <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#FF4D00]">
-          The Six Legs
-        </span>
-      </div>
-
-      {/* Desktop: sticky map + scrolling legs */}
-      <div className="hidden lg:block">
-        <div className="grid lg:grid-cols-12">
-          {/* Sticky Map */}
-          <div className="lg:col-span-5 sticky top-[80px] h-[calc(100vh-80px)] bg-[#111111] flex items-center justify-center p-8">
-            <InteractiveMap
-              activeLeg={activeLeg}
-              setActiveLeg={setActiveLeg}
-            />
+    <section
+      ref={ref}
+      className="py-20 md:py-32 px-6 md:px-12 lg:px-20 bg-[#1B1C1E] text-white"
+    >
+      <div className="w-full max-w-7xl mx-auto">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+        >
+          <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#FF4D00] mb-6 block">
+            Why This Matters
+          </span>
+          <h2 className="text-[32px] sm:text-[44px] md:text-[56px] lg:text-[64px] font-display font-medium tracking-[-0.03em] leading-[0.95] mb-8">
+            Why This Matters
+          </h2>
+          <div className="max-w-3xl space-y-6 text-lg md:text-xl leading-[1.8] text-white/50 font-medium mb-16">
+            <p>
+              You can&apos;t change the world if you haven&apos;t seen it.
+            </p>
+            <p>
+              When talent cannot move, ideas die stillborn. When capital cannot
+              flow, opportunity concentrates in the hands of the few. When data
+              cannot route, decisions are made in the dark. The Routes exist to
+              make movement inevitable.
+            </p>
           </div>
+        </motion.div>
 
-          {/* Scrolling Leg Details */}
-          <div className="lg:col-span-7">
-            {routeLegs.map((leg) => (
-              <LegDetailSection
-                key={leg.id}
-                leg={leg}
-                isActive={activeLeg === leg.id}
-                onSetActive={() => setActiveLeg(leg.id)}
-                onClearActive={() => setActiveLeg(null)}
-              />
-            ))}
-          </div>
+        {/* Stat cards */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+          {stats.map((stat, i) => (
+            <motion.div
+              key={stat.label}
+              initial={{ opacity: 0, y: 20 }}
+              animate={isInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.6, delay: 0.1 * i, ease: "easeOut" }}
+              className="border border-white/10 p-6 md:p-8 text-center group hover:border-[#FF4D00]/30 transition-colors"
+            >
+              <stat.icon className="w-5 h-5 text-[#FF4D00] mx-auto mb-4" />
+              <div className="text-3xl md:text-4xl lg:text-5xl font-display font-medium text-white mb-2">
+                {stat.value}
+              </div>
+              <div className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-white/40">
+                {stat.label}
+              </div>
+            </motion.div>
+          ))}
         </div>
-      </div>
-
-      {/* Mobile: compact map + full-width legs */}
-      <div className="lg:hidden">
-        <div className="bg-[#111111] p-6">
-          <MobileLegSelector
-            activeLeg={activeLeg}
-            setActiveLeg={setActiveLeg}
-          />
-        </div>
-        {routeLegs.map((leg) => (
-          <LegDetailSection
-            key={leg.id}
-            leg={leg}
-            isActive={activeLeg === leg.id}
-            onSetActive={() => setActiveLeg(leg.id)}
-            onClearActive={() => setActiveLeg(null)}
-          />
-        ))}
       </div>
     </section>
   );
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   INTERACTIVE SVG MAP (Desktop)
+   INTERACTIVE MAP SECTION — Full-width with accordion location cards
+   ══════════════════════════════════════════════════════════════════════════ */
+function InteractiveMapSection({
+  activeLeg,
+  setActiveLeg,
+}: {
+  activeLeg: string | null;
+  setActiveLeg: (id: string | null) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once: true, margin: "-60px" });
+
+  return (
+    <section ref={ref} className="border-b border-[#111111]/10">
+      {/* Section label */}
+      <div className="py-12 md:py-16 px-6 md:px-12 lg:px-20 border-b border-[#111111]/10">
+        <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#FF4D00]">
+          The Six Legs — Interactive Map
+        </span>
+      </div>
+
+      {/* Full-width map */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={isInView ? { opacity: 1, y: 0 } : {}}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+        className="bg-[#111111] py-8 md:py-12 px-6 md:px-12 lg:px-20"
+      >
+        <div className="w-full max-w-4xl mx-auto">
+          <InteractiveMap activeLeg={activeLeg} setActiveLeg={setActiveLeg} />
+        </div>
+      </motion.div>
+
+      {/* Accordion location cards below map */}
+      <div className="px-6 md:px-12 lg:px-20 py-8 md:py-12">
+        <div className="w-full max-w-7xl mx-auto space-y-3">
+          {routeLegs.map((leg) => (
+            <LocationAccordionCard
+              key={leg.id}
+              leg={leg}
+              isActive={activeLeg === leg.id}
+              onToggle={() =>
+                setActiveLeg(activeLeg === leg.id ? null : leg.id)
+              }
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   INTERACTIVE SVG MAP (Full-width)
    ══════════════════════════════════════════════════════════════════════════ */
 function InteractiveMap({
   activeLeg,
@@ -319,10 +410,10 @@ function InteractiveMap({
   const [hoveredCity, setHoveredCity] = useState<string | null>(null);
 
   return (
-    <div className="w-full h-full flex items-center justify-center">
+    <div className="w-full flex items-center justify-center">
       <svg
         viewBox={`0 0 ${SVG_W} ${SVG_H}`}
-        className="w-full h-auto max-h-[calc(100vh-160px)]"
+        className="w-full h-auto max-h-[60vh]"
         style={{ filter: "drop-shadow(0 0 60px rgba(255,77,0,0.08))" }}
       >
         {/* Africa outline */}
@@ -346,7 +437,6 @@ function InteractiveMap({
                 className="transition-all duration-500 cursor-pointer"
                 onClick={() => setActiveLeg(isActive ? null : leg.id)}
               />
-              {/* Active leg glow */}
               {isActive && (
                 <path
                   d={pathD}
@@ -371,16 +461,22 @@ function InteractiveMap({
             const visible = !isAnyActive || isActive;
             return (
               <g key={`${leg.id}-${city.name}`}>
-                {/* Glow */}
                 <circle
                   cx={x}
                   cy={y}
                   r={isHovered ? 12 : isActive ? 8 : 5}
                   fill={leg.color}
-                  opacity={visible ? (isHovered ? 0.3 : isActive ? 0.2 : 0.1) : 0.03}
+                  opacity={
+                    visible
+                      ? isHovered
+                        ? 0.3
+                        : isActive
+                          ? 0.2
+                          : 0.1
+                      : 0.03
+                  }
                   className="transition-all duration-300"
                 />
-                {/* Dot */}
                 <circle
                   cx={x}
                   cy={y}
@@ -392,7 +488,6 @@ function InteractiveMap({
                   onMouseLeave={() => setHoveredCity(null)}
                   onClick={() => setActiveLeg(isActive ? null : leg.id)}
                 />
-                {/* Label */}
                 {(isHovered || isActive) && visible && (
                   <text
                     x={x + 8}
@@ -444,101 +539,91 @@ function InteractiveMap({
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   MOBILE LEG SELECTOR
+   LOCATION ACCORDION CARD
    ══════════════════════════════════════════════════════════════════════════ */
-function MobileLegSelector({
-  activeLeg,
-  setActiveLeg,
+function LocationAccordionCard({
+  leg,
+  isActive,
+  onToggle,
 }: {
-  activeLeg: string | null;
-  setActiveLeg: (id: string | null) => void;
+  leg: RouteLeg;
+  isActive: boolean;
+  onToggle: () => void;
 }) {
   return (
-    <div>
-      <div className="flex items-center gap-3 mb-6">
-        <Compass className="w-4 h-4 text-[#FF4D00]" />
-        <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-white/50">
-          Select a Leg
-        </span>
-      </div>
-      <div className="flex gap-3 overflow-x-auto pb-4" style={{ scrollbarWidth: "none" }}>
-        {routeLegs.map((leg) => (
-          <button
-            key={leg.id}
-            suppressHydrationWarning
-            onClick={() => setActiveLeg(activeLeg === leg.id ? null : leg.id)}
-            className={`shrink-0 px-4 py-3 border transition-all text-left ${
-              activeLeg === leg.id
-                ? "border-[#FF4D00] bg-[#FF4D00]/10"
-                : "border-white/10 hover:border-white/30"
-            }`}
-          >
-            <div className="text-[10px] font-mono font-bold tracking-widest text-white/40 mb-1">
-              LEG {leg.legNumber}
-            </div>
-            <div className="text-sm font-display font-medium text-white whitespace-nowrap">
-              {leg.name}
-            </div>
-          </button>
-        ))}
-      </div>
-      {/* Mini map when a leg is active */}
+    <div
+      className={`border transition-colors ${
+        isActive
+          ? "border-[#111111]/20 bg-white"
+          : "border-[#111111]/10 hover:border-[#111111]/20 bg-white"
+      }`}
+    >
+      <button
+        suppressHydrationWarning
+        onClick={onToggle}
+        className="w-full px-5 py-4 flex items-center justify-between text-left group gap-4"
+      >
+        <div className="flex items-center gap-4">
+          <div
+            className="w-3 h-3 shrink-0"
+            style={{ backgroundColor: leg.color }}
+          />
+          <span className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-[#FF4D00] shrink-0">
+            Leg {leg.legNumber}
+          </span>
+          <span className="font-display font-medium text-base md:text-lg group-hover:text-[#FF4D00] transition-colors">
+            {leg.name}
+          </span>
+          <span className="hidden sm:inline text-[11px] font-mono tracking-wide text-[#111111]/40">
+            {leg.hubCount} Hubs
+          </span>
+        </div>
+        <ChevronDown
+          className={`w-4 h-4 shrink-0 text-[#111111]/30 transition-transform ${
+            isActive ? "rotate-180" : ""
+          }`}
+        />
+      </button>
       <AnimatePresence>
-        {activeLeg && (
+        {isActive && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.3 }}
             className="overflow-hidden"
           >
-            <div className="pt-4">
-              <svg
-                viewBox={`0 0 ${SVG_W} ${SVG_H}`}
-                className="w-full max-h-[40vh]"
-              >
-                <AfricaOutline className="fill-white/[0.03] stroke-white/[0.08] stroke-[1.5]" />
-                <MadagascarOutline className="fill-white/[0.03] stroke-white/[0.08] stroke-[1.5]" />
-                {routeLegs.map((leg) => {
-                  const pathD = buildRoutePath(leg.keyCities);
-                  const isActive = activeLeg === leg.id;
-                  return (
-                    <g key={leg.id}>
-                      <path
-                        d={pathD}
-                        fill="none"
-                        stroke={leg.color}
-                        strokeWidth={isActive ? 3 : 1}
-                        opacity={isActive ? 0.9 : 0.1}
-                        className="transition-all duration-500"
-                      />
-                    </g>
-                  );
-                })}
-                {routeLegs
-                  .filter((l) => l.id === activeLeg)
-                  .map((leg) =>
-                    leg.keyCities.map((city) => {
-                      const { x, y } = project(city.lat, city.lng);
-                      return (
-                        <g key={city.name}>
-                          <circle cx={x} cy={y} r={8} fill={leg.color} opacity={0.2} />
-                          <circle cx={x} cy={y} r={3} fill={leg.color} />
-                          <text
-                            x={x + 8}
-                            y={y + 4}
-                            fill="white"
-                            fontSize="10"
-                            fontFamily="monospace"
-                            fontWeight="bold"
-                          >
-                            {city.name}
-                          </text>
-                        </g>
-                      );
-                    })
-                  )}
-              </svg>
+            <div className="px-5 pb-5 border-t border-[#111111]/5 pt-4">
+              <p className="text-sm text-[#111111]/50 font-medium mb-4">
+                {leg.coreGeography}
+              </p>
+              <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
+                {leg.keyCities.map((city) => (
+                  <div key={city.name} className="flex items-start gap-2">
+                    <MapPin
+                      className="w-3.5 h-3.5 mt-0.5 shrink-0"
+                      style={{ color: leg.color }}
+                    />
+                    <div>
+                      <div className="text-sm font-display font-medium">
+                        {city.name}
+                      </div>
+                      <div className="text-xs text-[#111111]/50 leading-[1.5]">
+                        {city.description}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-4">
+                <a
+                  href={`#leg-${leg.id}`}
+                  className="inline-flex items-center gap-1 text-sm font-mono font-bold text-[#FF4D00] hover:underline"
+                >
+                  Explore This Arc
+                  <ArrowRight className="w-3 h-3" />
+                </a>
+              </div>
             </div>
           </motion.div>
         )}
@@ -548,9 +633,71 @@ function MobileLegSelector({
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   LEG DETAIL SECTION
+   ARC SECTIONS — Full-width per-leg sections with sliding image collages
    ══════════════════════════════════════════════════════════════════════════ */
-function LegDetailSection({
+function ArcSections({
+  activeLeg,
+  setActiveLeg,
+}: {
+  activeLeg: string | null;
+  setActiveLeg: (id: string | null) => void;
+}) {
+  return (
+    <section>
+      <div className="py-12 md:py-16 px-6 md:px-12 lg:px-20 border-b border-[#111111]/10">
+        <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#FF4D00]">
+          The Arcs — In Detail
+        </span>
+      </div>
+      {routeLegs.map((leg) => (
+        <ArcDetailSection
+          key={leg.id}
+          leg={leg}
+          isActive={activeLeg === leg.id}
+          onSetActive={() => setActiveLeg(leg.id)}
+          onClearActive={() => setActiveLeg(null)}
+        />
+      ))}
+    </section>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   AUTO-SCROLLING IMAGE STRIP
+   ══════════════════════════════════════════════════════════════════════════ */
+function ImageStrip({ images, accentColor }: { images: string[]; accentColor: string }) {
+  if (images.length === 0) return null;
+  // Duplicate images for seamless loop — 4 copies ensures enough width for smooth scrolling
+  const allImages = [...images, ...images, ...images, ...images];
+
+  return (
+    <div className="overflow-hidden relative">
+      {/* Fade edges */}
+      <div className="absolute left-0 top-0 bottom-0 w-12 md:w-24 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none" />
+      <div className="absolute right-0 top-0 bottom-0 w-12 md:w-24 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
+      <div className="flex gap-4 animate-scroll" style={{ width: "max-content" }}>
+        {allImages.map((img, i) => (
+          <div
+            key={i}
+            className="shrink-0 w-[300px] md:w-[400px] h-[200px] md:h-[280px] overflow-hidden border border-[#111111]/10"
+          >
+            <img
+              src={img}
+              alt=""
+              className="w-full h-full object-cover"
+              loading="lazy"
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ARC DETAIL SECTION (per leg — full-width)
+   ══════════════════════════════════════════════════════════════════════════ */
+function ArcDetailSection({
   leg,
   isActive,
   onSetActive,
@@ -564,6 +711,7 @@ function LegDetailSection({
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-60px" });
   const isEven = leg.legNumber % 2 === 0;
+  const images = arcImages[leg.id] || [];
 
   return (
     <div
@@ -580,7 +728,7 @@ function LegDetailSection({
         className="px-6 md:px-12 lg:px-16 py-16 md:py-24"
       >
         {/* Leg Header */}
-        <div className="mb-12 md:mb-16">
+        <div className="mb-8 md:mb-12">
           <div className="flex items-center gap-3 mb-6">
             <div
               className="w-3 h-3"
@@ -597,7 +745,10 @@ function LegDetailSection({
             <span className="text-lg font-display font-medium">
               {leg.subtitle}
             </span>
-            <span className="text-[11px] font-mono font-bold tracking-widest uppercase px-3 py-1 border border-[#111111]/10">
+            <span
+              className="text-[11px] font-mono font-bold tracking-widest uppercase px-3 py-1 border"
+              style={{ borderColor: `${leg.color}40` }}
+            >
               {leg.hubCount} Hubs
             </span>
           </div>
@@ -612,6 +763,13 @@ function LegDetailSection({
             ))}
           </div>
         </div>
+
+        {/* Sliding Image Collage */}
+        {images.length > 0 && (
+          <div className="mb-12 md:mb-16 -mx-6 md:-mx-12 lg:-mx-16">
+            <ImageStrip images={images} accentColor={leg.color} />
+          </div>
+        )}
 
         {/* Historical Anchor */}
         <div className="mb-12 md:mb-16">
@@ -646,7 +804,7 @@ function LegDetailSection({
                 className="border border-[#111111]/10 p-5 hover:border-[#111111]/20 transition-colors"
               >
                 <div className="flex items-center gap-2 mb-2">
-                  <flow.icon className="w-4 h-4 text-[#FF4D00]" />
+                  <flow.icon className="w-4 h-4" style={{ color: leg.color }} />
                   <span className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-[#111111]/40">
                     {flow.label}
                   </span>
@@ -673,7 +831,12 @@ function LegDetailSection({
                 key={i}
                 className="flex items-start gap-3 text-[#111111]/70 font-medium"
               >
-                <span className="text-[#FF4D00] font-mono text-sm mt-0.5">→</span>
+                <span
+                  className="font-mono text-sm mt-0.5"
+                  style={{ color: leg.color }}
+                >
+                  →
+                </span>
                 <span className="text-base md:text-lg leading-[1.6]">{f}</span>
               </div>
             ))}
@@ -873,10 +1036,9 @@ function JourneySection() {
             The Journey
           </span>
           <h2 className="text-[32px] sm:text-[44px] md:text-[56px] lg:text-[64px] font-display font-medium tracking-[-0.03em] leading-[0.95] mb-6">
-            Annual Cohort<br />
-            <span className="text-[#111111]/40">
-              Architecture
-            </span>
+            Annual Cohort
+            <br />
+            <span className="text-[#111111]/40">Architecture</span>
           </h2>
           <p className="text-lg md:text-xl text-[#111111]/50 font-medium leading-relaxed max-w-2xl mb-16">
             The Routes run on climate, not calendar. Each leg is timed to
@@ -973,12 +1135,30 @@ function JourneySection() {
             </div>
             <div className="space-y-4">
               {[
-                { time: "06:00", desc: "Dawn patrol — market visit, port walk, or field deployment" },
-                { time: "09:00", desc: "Deal room — structured sprint on the signature route deal" },
-                { time: "12:00", desc: "Commons feast — shared meal with local operators and partners" },
-                { time: "14:00", desc: "Deep work — prototyping, API integration, or regulatory mapping" },
-                { time: "17:00", desc: "Heritage walk — curated walk through the hub's trade history" },
-                { time: "19:00", desc: "Ritual closing — reflection, documentation, and intention setting" },
+                {
+                  time: "06:00",
+                  desc: "Dawn patrol — market visit, port walk, or field deployment",
+                },
+                {
+                  time: "09:00",
+                  desc: "Deal room — structured sprint on the signature route deal",
+                },
+                {
+                  time: "12:00",
+                  desc: "Commons feast — shared meal with local operators and partners",
+                },
+                {
+                  time: "14:00",
+                  desc: "Deep work — prototyping, API integration, or regulatory mapping",
+                },
+                {
+                  time: "17:00",
+                  desc: "Heritage walk — curated walk through the hub's trade history",
+                },
+                {
+                  time: "19:00",
+                  desc: "Ritual closing — reflection, documentation, and intention setting",
+                },
               ].map((r) => (
                 <div key={r.time} className="flex items-start gap-4">
                   <span className="text-[11px] font-mono font-bold text-[#FF4D00] shrink-0 w-12 pt-0.5">
@@ -1012,7 +1192,9 @@ function JourneySection() {
                 "A Covenant — membership in the Routes alumni network, with lifelong access to every hub",
               ].map((item, i) => (
                 <div key={i} className="flex items-start gap-3">
-                  <span className="text-[#FF4D00] font-mono text-sm mt-0.5">→</span>
+                  <span className="text-[#FF4D00] font-mono text-sm mt-0.5">
+                    →
+                  </span>
                   <span className="text-sm text-[#111111]/60 font-medium leading-[1.6]">
                     {item}
                   </span>
@@ -1021,6 +1203,218 @@ function JourneySection() {
             </div>
           </motion.div>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PRICING SECTION
+   ══════════════════════════════════════════════════════════════════════════ */
+function PricingSection() {
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once: true, margin: "-80px" });
+
+  return (
+    <section
+      ref={ref}
+      className="py-20 md:py-32 px-6 md:px-12 lg:px-20 border-t border-[#111111]/10 bg-white"
+    >
+      <div className="w-full max-w-7xl mx-auto">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          className="mb-16"
+        >
+          <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#FF4D00] mb-6 block">
+            Pricing
+          </span>
+          <h2 className="text-[32px] sm:text-[44px] md:text-[56px] lg:text-[64px] font-display font-medium tracking-[-0.03em] leading-[0.95] mb-6">
+            Invest in the Journey
+          </h2>
+          <p className="text-lg md:text-xl text-[#111111]/50 font-medium leading-relaxed max-w-2xl">
+            Each arc is a complete journey. The full route is a transformation.
+            Choose your entry point.
+          </p>
+        </motion.div>
+
+        {/* 6 per-arc pricing cards in 2x3 / 3x2 grid */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-12">
+          {arcPricing.map((pricing, i) => {
+            const leg = routeLegs.find((l) => l.id === pricing.legId);
+            if (!leg) return null;
+            return (
+              <motion.div
+                key={pricing.legId}
+                initial={{ opacity: 0, y: 20 }}
+                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.5, delay: 0.05 * i, ease: "easeOut" }}
+                className="border border-[#111111]/10 p-6 hover:border-[#111111]/20 transition-colors flex flex-col"
+              >
+                {/* Header */}
+                <div className="flex items-center gap-3 mb-4">
+                  <div
+                    className="w-3 h-3 shrink-0"
+                    style={{ backgroundColor: leg.color }}
+                  />
+                  <span className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-[#FF4D00]">
+                    Leg {leg.legNumber}
+                  </span>
+                </div>
+                <h3 className="text-xl font-display font-medium mb-1">
+                  {leg.name}
+                </h3>
+                <p className="text-sm text-[#111111]/40 font-medium mb-6">
+                  {leg.subtitle}
+                </p>
+
+                {/* Price */}
+                <div className="mb-4">
+                  <div className="text-3xl font-display font-medium">
+                    ${pricing.pricePerPerson.toLocaleString()}
+                  </div>
+                  <div className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-[#111111]/40 mt-1">
+                    Per Person
+                  </div>
+                </div>
+                <div className="mb-6">
+                  <div
+                    className="text-lg font-display font-medium"
+                    style={{ color: leg.color }}
+                  >
+                    ${pricing.solidarityRate.toLocaleString()}
+                  </div>
+                  <div className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-[#111111]/40 mt-0.5">
+                    Solidarity Rate (Groups)
+                  </div>
+                </div>
+
+                {/* Details */}
+                <div className="flex gap-4 mb-6 text-sm">
+                  <div>
+                    <span className="font-display font-medium">
+                      {pricing.durationWeeks}
+                    </span>{" "}
+                    <span className="text-[#111111]/40">weeks</span>
+                  </div>
+                  <div>
+                    <span className="font-display font-medium">
+                      {pricing.scholarshipsPerDeparture}
+                    </span>{" "}
+                    <span className="text-[#111111]/40">scholarships</span>
+                  </div>
+                </div>
+
+                {/* Inclusions */}
+                <div className="space-y-2 mb-6 flex-1">
+                  {pricing.inclusions.map((inc, j) => (
+                    <div
+                      key={j}
+                      className="flex items-start gap-2 text-sm text-[#111111]/60"
+                    >
+                      <Check
+                        className="w-3.5 h-3.5 shrink-0 mt-0.5"
+                        style={{ color: leg.color }}
+                      />
+                      <span>{inc}</span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* CTA */}
+                <a
+                  href={`#leg-${leg.id}`}
+                  className="inline-flex items-center justify-center gap-2 border px-6 py-3 text-sm font-mono font-bold tracking-wider uppercase transition-colors hover:bg-[#111111] hover:text-white"
+                  style={{ borderColor: leg.color, color: leg.color }}
+                >
+                  Explore This Arc
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </a>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        {/* Featured Full Route Package */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
+          className="bg-[#1B1C1E] text-white p-8 md:p-12 border border-[#1B1C1E]"
+        >
+          <div className="flex items-center gap-3 mb-6">
+            <Sparkles className="w-5 h-5 text-[#FF4D00]" />
+            <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#FF4D00]">
+              Full Route Package
+            </span>
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 items-start">
+            <div>
+              <h3 className="text-[28px] sm:text-[36px] md:text-[48px] font-display font-medium tracking-[-0.02em] leading-[0.95] mb-4">
+                The Full Circumnavigation
+              </h3>
+              <p className="text-base md:text-lg text-white/40 font-medium leading-[1.7] mb-8">
+                All six arcs. Twelve months. The complete journey from Lagos to
+                Cairo, from the Gulf of Guinea to the Mediterranean gateways.
+                One continuous route that builds on itself with every leg.
+              </p>
+
+              <div className="flex flex-wrap gap-8 mb-8">
+                <div>
+                  <div className="text-4xl md:text-5xl font-display font-medium text-[#FF4D00]">
+                    ${fullRoutePricing.pricePerPerson.toLocaleString()}
+                  </div>
+                  <div className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-white/40 mt-1">
+                    Per Person
+                  </div>
+                </div>
+                <div>
+                  <div className="text-3xl md:text-4xl font-display font-medium text-[#FF4D00]/80">
+                    ${fullRoutePricing.solidarityRate.toLocaleString()}
+                  </div>
+                  <div className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-white/40 mt-1">
+                    Solidarity Rate
+                  </div>
+                </div>
+                <div>
+                  <div className="text-3xl md:text-4xl font-display font-medium text-white">
+                    {fullRoutePricing.durationMonths}
+                  </div>
+                  <div className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-white/40 mt-1">
+                    Months
+                  </div>
+                </div>
+              </div>
+
+              <button
+                suppressHydrationWarning
+                className="inline-flex items-center gap-2 bg-[#FF4D00] hover:bg-[#FF4D00]/90 text-white px-8 py-4 text-sm font-mono font-bold tracking-wider uppercase transition-colors"
+              >
+                Book for the Full Route
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div>
+              <div className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-white/40 mb-4">
+                Inclusions
+              </div>
+              <div className="space-y-3">
+                {fullRoutePricing.inclusions.map((inc, i) => (
+                  <div
+                    key={i}
+                    className="flex items-start gap-3 text-sm text-white/60"
+                  >
+                    <Check className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#FF4D00]" />
+                    <span>{inc}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </motion.div>
       </div>
     </section>
   );
