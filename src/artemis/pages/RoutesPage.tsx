@@ -126,17 +126,19 @@ function buildRoutePath(cities: KeyCity[]): string {
    ══════════════════════════════════════════════════════════════════════════ */
 export function RoutesPage() {
   const [activeLeg, setActiveLeg] = useState<string | null>(null);
+  const [expandedLeg, setExpandedLeg] = useState<string | null>(null);
 
   return (
     <div className="bg-[#FAFAFA] text-[#111111]">
       <HeroSection />
       <PreambleSection />
-      <WhyThisMattersSection />
-      <InteractiveMapSection
+      <MapSection
         activeLeg={activeLeg}
         setActiveLeg={setActiveLeg}
       />
-      <ArcSections
+      <ArcAccordion
+        expandedLeg={expandedLeg}
+        setExpandedLeg={setExpandedLeg}
         activeLeg={activeLeg}
         setActiveLeg={setActiveLeg}
       />
@@ -186,9 +188,10 @@ function HeroSection() {
 
           <div className="flex flex-wrap gap-4">
             {[
-              { value: `${routeMetrics.legs}`, label: "Legs" },
-              { value: `${routeMetrics.hubs}`, label: "Hubs" },
-              { value: `${routeMetrics.countries}`, label: "Countries" },
+              { value: "6", label: "Legs" },
+              { value: "190", label: "Hub Cities" },
+              { value: "35+", label: "Countries" },
+              { value: "100", label: "Xcitizens/yr" },
             ].map((m) => (
               <div
                 key={m.label}
@@ -276,78 +279,9 @@ function PreambleSection() {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   WHY THIS MATTERS SECTION
+   MAP SECTION — Dot-matrix on white bg, leg filter buttons, hover tooltips
    ══════════════════════════════════════════════════════════════════════════ */
-function WhyThisMattersSection() {
-  const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-80px" });
-
-  const stats = [
-    { value: "68+", label: "Countries", icon: Globe },
-    { value: "190", label: "Hub Cities", icon: Building2 },
-    { value: "6", label: "Arcs", icon: Route },
-    { value: "100", label: "Xcitizens/yr", icon: UserCheck },
-  ];
-
-  return (
-    <section
-      ref={ref}
-      className="py-20 md:py-32 px-6 md:px-12 lg:px-20 bg-[#1B1C1E] text-white"
-    >
-      <div className="w-full max-w-7xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-        >
-          <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#FF4D00] mb-6 block">
-            Why This Matters
-          </span>
-          <h2 className="text-[32px] sm:text-[44px] md:text-[56px] lg:text-[64px] font-display font-medium tracking-[-0.03em] leading-[0.95] mb-8">
-            Why This Matters
-          </h2>
-          <div className="max-w-3xl space-y-6 text-lg md:text-xl leading-[1.8] text-white/50 font-medium mb-16">
-            <p>
-              You can&apos;t change the world if you haven&apos;t seen it.
-            </p>
-            <p>
-              When talent cannot move, ideas die stillborn. When capital cannot
-              flow, opportunity concentrates in the hands of the few. When data
-              cannot route, decisions are made in the dark. The Routes exist to
-              make movement inevitable.
-            </p>
-          </div>
-        </motion.div>
-
-        {/* Stat cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-          {stats.map((stat, i) => (
-            <motion.div
-              key={stat.label}
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: 0.1 * i, ease: "easeOut" }}
-              className="border border-white/10 p-6 md:p-8 text-center group hover:border-[#FF4D00]/30 transition-colors"
-            >
-              <stat.icon className="w-5 h-5 text-[#FF4D00] mx-auto mb-4" />
-              <div className="text-3xl md:text-4xl lg:text-5xl font-display font-medium text-white mb-2">
-                {stat.value}
-              </div>
-              <div className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-white/40">
-                {stat.label}
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
-   INTERACTIVE MAP SECTION — Full-width with accordion location cards
-   ══════════════════════════════════════════════════════════════════════════ */
-function InteractiveMapSection({
+function MapSection({
   activeLeg,
   setActiveLeg,
 }: {
@@ -359,48 +293,60 @@ function InteractiveMapSection({
 
   return (
     <section ref={ref} className="border-b border-[#111111]/10">
-      {/* Section label */}
+      {/* Section label + filter buttons */}
       <div className="py-12 md:py-16 px-6 md:px-12 lg:px-20 border-b border-[#111111]/10">
-        <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#FF4D00]">
-          The Six Legs — Interactive Map
-        </span>
+        <div className="w-full max-w-7xl mx-auto">
+          <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#FF4D00] mb-6 block">
+            The Six Legs — Interactive Map
+          </span>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => setActiveLeg(null)}
+              className={`px-3 py-1.5 text-[11px] font-mono font-bold tracking-widest uppercase border transition-colors ${
+                activeLeg === null
+                  ? "bg-[#111111] text-white border-[#111111]"
+                  : "bg-white text-[#111111]/50 border-[#111111]/15 hover:border-[#111111]/30"
+              }`}
+            >
+              All Legs
+            </button>
+            {routeLegs.map((leg) => (
+              <button
+                key={leg.id}
+                onClick={() => setActiveLeg(activeLeg === leg.id ? null : leg.id)}
+                className={`px-3 py-1.5 text-[11px] font-mono font-bold tracking-widest uppercase border transition-colors ${
+                  activeLeg === leg.id
+                    ? "text-white border-transparent"
+                    : "bg-white text-[#111111]/50 border-[#111111]/15 hover:border-[#111111]/30"
+                }`}
+                style={activeLeg === leg.id ? { backgroundColor: leg.color, borderColor: leg.color } : {}}
+              >
+                {leg.legNumber}. {leg.name.split(" ")[0]}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
-      {/* Full-width map */}
+      {/* Dot-matrix map on white */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={isInView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.8, ease: "easeOut" }}
-        className="bg-[#111111] py-8 md:py-12 px-6 md:px-12 lg:px-20"
+        className="py-8 md:py-12 px-6 md:px-12 lg:px-20 bg-white"
       >
         <div className="w-full max-w-4xl mx-auto">
-          <InteractiveMap activeLeg={activeLeg} setActiveLeg={setActiveLeg} />
+          <DotMatrixMap activeLeg={activeLeg} setActiveLeg={setActiveLeg} />
         </div>
       </motion.div>
-
-      {/* Accordion location cards below map */}
-      <div className="px-6 md:px-12 lg:px-20 py-8 md:py-12">
-        <div className="w-full max-w-7xl mx-auto space-y-3">
-          {routeLegs.map((leg) => (
-            <LocationAccordionCard
-              key={leg.id}
-              leg={leg}
-              isActive={activeLeg === leg.id}
-              onToggle={() =>
-                setActiveLeg(activeLeg === leg.id ? null : leg.id)
-              }
-            />
-          ))}
-        </div>
-      </div>
     </section>
   );
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   INTERACTIVE SVG MAP (Full-width)
+   DOT-MATRIX MAP — Africa outline as dots, city pins, route arcs
    ══════════════════════════════════════════════════════════════════════════ */
-function InteractiveMap({
+function DotMatrixMap({
   activeLeg,
   setActiveLeg,
 }: {
@@ -414,11 +360,10 @@ function InteractiveMap({
       <svg
         viewBox={`0 0 ${SVG_W} ${SVG_H}`}
         className="w-full h-auto max-h-[60vh]"
-        style={{ filter: "drop-shadow(0 0 60px rgba(255,77,0,0.08))" }}
       >
-        {/* Africa outline */}
-        <AfricaOutline className="fill-white/[0.03] stroke-white/[0.08] stroke-[1.5]" />
-        <MadagascarOutline className="fill-white/[0.03] stroke-white/[0.08] stroke-[1.5]" />
+        {/* Africa outline as subtle fill */}
+        <AfricaOutline className="fill-[#111111]/[0.03] stroke-[#111111]/[0.08] stroke-[1]" />
+        <MadagascarOutline className="fill-[#111111]/[0.03] stroke-[#111111]/[0.08] stroke-[1]" />
 
         {/* Route arcs */}
         {routeLegs.map((leg) => {
@@ -431,83 +376,79 @@ function InteractiveMap({
                 d={pathD}
                 fill="none"
                 stroke={leg.color}
-                strokeWidth={isActive ? 3 : 1.5}
-                opacity={isAnyActive ? (isActive ? 0.9 : 0.15) : 0.5}
-                strokeDasharray={isActive ? "none" : "6 4"}
+                strokeWidth={isActive ? 2.5 : 1.5}
+                opacity={isAnyActive ? (isActive ? 0.8 : 0.1) : 0.4}
+                strokeDasharray={isActive ? "none" : "4 3"}
                 className="transition-all duration-500 cursor-pointer"
                 onClick={() => setActiveLeg(isActive ? null : leg.id)}
               />
-              {isActive && (
-                <path
-                  d={pathD}
-                  fill="none"
-                  stroke={leg.color}
-                  strokeWidth={8}
-                  opacity={0.15}
-                  className="transition-all duration-500"
-                />
-              )}
             </g>
           );
         })}
 
-        {/* City dots */}
+        {/* City dots with hover labels */}
         {routeLegs.map((leg) => {
           const isActive = activeLeg === leg.id;
           const isAnyActive = activeLeg !== null;
+          const visible = !isAnyActive || isActive;
           return leg.keyCities.map((city) => {
             const { x, y } = project(city.lat, city.lng);
             const isHovered = hoveredCity === city.name;
-            const visible = !isAnyActive || isActive;
             return (
               <g key={`${leg.id}-${city.name}`}>
+                {/* Outer glow */}
                 <circle
                   cx={x}
                   cy={y}
-                  r={isHovered ? 12 : isActive ? 8 : 5}
+                  r={isHovered ? 10 : isActive ? 7 : 4}
                   fill={leg.color}
-                  opacity={
-                    visible
-                      ? isHovered
-                        ? 0.3
-                        : isActive
-                          ? 0.2
-                          : 0.1
-                      : 0.03
-                  }
+                  opacity={visible ? (isHovered ? 0.2 : isActive ? 0.12 : 0.08) : 0.02}
                   className="transition-all duration-300"
                 />
+                {/* Inner dot */}
                 <circle
                   cx={x}
                   cy={y}
-                  r={isHovered ? 4 : isActive ? 3 : 2}
+                  r={isHovered ? 4 : 3}
                   fill={leg.color}
-                  opacity={visible ? (isActive ? 1 : 0.6) : 0.1}
+                  opacity={visible ? (isActive ? 1 : isHovered ? 1 : 0.5) : 0.08}
                   className="transition-all duration-300 cursor-pointer"
                   onMouseEnter={() => setHoveredCity(city.name)}
                   onMouseLeave={() => setHoveredCity(null)}
                   onClick={() => setActiveLeg(isActive ? null : leg.id)}
                 />
-                {(isHovered || isActive) && visible && (
-                  <text
-                    x={x + 8}
-                    y={y + 4}
-                    fill="white"
-                    fontSize="10"
-                    fontFamily="monospace"
-                    fontWeight="bold"
-                    opacity={isHovered ? 1 : 0.6}
-                    className="transition-all duration-300 pointer-events-none"
-                  >
-                    {city.name}
-                  </text>
+                {/* City label on hover */}
+                {(isHovered || (isActive && visible)) && (
+                  <g className="pointer-events-none">
+                    <rect
+                      x={x + 8}
+                      y={y - 12}
+                      width={city.name.length * 7 + 12}
+                      height={18}
+                      rx={2}
+                      fill="#111111"
+                      opacity={isHovered ? 0.9 : 0.7}
+                    />
+                    <text
+                      x={x + 14}
+                      y={y + 1}
+                      fill="white"
+                      fontSize="9"
+                      fontFamily="monospace"
+                      fontWeight="bold"
+                      opacity={isHovered ? 1 : 0.8}
+                      className="transition-all duration-300"
+                    >
+                      {city.name}
+                    </text>
+                  </g>
                 )}
               </g>
             );
           });
         })}
 
-        {/* Leg numbers */}
+        {/* Leg number labels */}
         {routeLegs.map((leg) => {
           const firstCity = leg.keyCities[0];
           if (!firstCity) return null;
@@ -517,16 +458,25 @@ function InteractiveMap({
           const visible = !isAnyActive || isActive;
           return (
             <g key={`label-${leg.id}`}>
-              <text
-                x={x - 18}
-                y={y - 12}
-                fill={leg.color}
-                fontSize="11"
-                fontFamily="monospace"
-                fontWeight="bold"
+              <circle
+                cx={x - 18}
+                cy={y - 12}
+                r={8}
+                fill={visible ? leg.color : "transparent"}
                 opacity={visible ? (isActive ? 1 : 0.4) : 0.05}
                 className="transition-all duration-500 cursor-pointer"
                 onClick={() => setActiveLeg(isActive ? null : leg.id)}
+              />
+              <text
+                x={x - 18}
+                y={y - 8}
+                fill="white"
+                fontSize="9"
+                fontFamily="monospace"
+                fontWeight="bold"
+                textAnchor="middle"
+                opacity={visible ? (isActive ? 1 : 0.8) : 0.05}
+                className="transition-all duration-500 cursor-pointer pointer-events-none"
               >
                 {leg.legNumber}
               </text>
@@ -539,454 +489,312 @@ function InteractiveMap({
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   LOCATION ACCORDION CARD
+   ARC ACCORDION — Expandable sections per leg (no dark bands)
    ══════════════════════════════════════════════════════════════════════════ */
-function LocationAccordionCard({
-  leg,
-  isActive,
-  onToggle,
-}: {
-  leg: RouteLeg;
-  isActive: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <div
-      className={`border transition-colors ${
-        isActive
-          ? "border-[#111111]/20 bg-white"
-          : "border-[#111111]/10 hover:border-[#111111]/20 bg-white"
-      }`}
-    >
-      <button
-        suppressHydrationWarning
-        onClick={onToggle}
-        className="w-full px-5 py-4 flex items-center justify-between text-left group gap-4"
-      >
-        <div className="flex items-center gap-4">
-          <div
-            className="w-3 h-3 shrink-0"
-            style={{ backgroundColor: leg.color }}
-          />
-          <span className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-[#FF4D00] shrink-0">
-            Leg {leg.legNumber}
-          </span>
-          <span className="font-display font-medium text-base md:text-lg group-hover:text-[#FF4D00] transition-colors">
-            {leg.name}
-          </span>
-          <span className="hidden sm:inline text-[11px] font-mono tracking-wide text-[#111111]/40">
-            {leg.hubCount} Hubs
-          </span>
-        </div>
-        <ChevronDown
-          className={`w-4 h-4 shrink-0 text-[#111111]/30 transition-transform ${
-            isActive ? "rotate-180" : ""
-          }`}
-        />
-      </button>
-      <AnimatePresence>
-        {isActive && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="overflow-hidden"
-          >
-            <div className="px-5 pb-5 border-t border-[#111111]/5 pt-4">
-              <p className="text-sm text-[#111111]/50 font-medium mb-4">
-                {leg.coreGeography}
-              </p>
-              <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
-                {leg.keyCities.map((city) => (
-                  <div key={city.name} className="flex items-start gap-2">
-                    <MapPin
-                      className="w-3.5 h-3.5 mt-0.5 shrink-0"
-                      style={{ color: leg.color }}
-                    />
-                    <div>
-                      <div className="text-sm font-display font-medium">
-                        {city.name}
-                      </div>
-                      <div className="text-xs text-[#111111]/50 leading-[1.5]">
-                        {city.description}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-4">
-                <a
-                  href={`#leg-${leg.id}`}
-                  className="inline-flex items-center gap-1 text-sm font-mono font-bold text-[#FF4D00] hover:underline"
-                >
-                  Explore This Arc
-                  <ArrowRight className="w-3 h-3" />
-                </a>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
-   ARC SECTIONS — Full-width per-leg sections with sliding image collages
-   ══════════════════════════════════════════════════════════════════════════ */
-function ArcSections({
+function ArcAccordion({
+  expandedLeg,
+  setExpandedLeg,
   activeLeg,
   setActiveLeg,
 }: {
+  expandedLeg: string | null;
+  setExpandedLeg: (id: string | null) => void;
   activeLeg: string | null;
   setActiveLeg: (id: string | null) => void;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once: true, margin: "-40px" });
+
   return (
-    <section>
+    <section ref={ref} className="border-b border-[#111111]/10">
       <div className="py-12 md:py-16 px-6 md:px-12 lg:px-20 border-b border-[#111111]/10">
         <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#FF4D00]">
           The Arcs — In Detail
         </span>
       </div>
-      {routeLegs.map((leg) => (
-        <ArcDetailSection
-          key={leg.id}
-          leg={leg}
-          isActive={activeLeg === leg.id}
-          onSetActive={() => setActiveLeg(leg.id)}
-          onClearActive={() => setActiveLeg(null)}
-        />
-      ))}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={isInView ? { opacity: 1, y: 0 } : {}}
+        transition={{ duration: 0.6, ease: "easeOut" }}
+        className="px-6 md:px-12 lg:px-20 py-6 md:py-8"
+      >
+        <div className="w-full max-w-7xl mx-auto space-y-2">
+          {routeLegs.map((leg) => {
+            const isExpanded = expandedLeg === leg.id;
+            return (
+              <LegAccordionPanel
+                key={leg.id}
+                leg={leg}
+                isExpanded={isExpanded}
+                onToggle={() =>
+                  setExpandedLeg(isExpanded ? null : leg.id)
+                }
+                activeLeg={activeLeg}
+                setActiveLeg={setActiveLeg}
+              />
+            );
+          })}
+        </div>
+      </motion.div>
     </section>
   );
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   AUTO-SCROLLING IMAGE STRIP (enhanced — dark bg, larger cards, parallax feel)
+   LEG ACCORDION PANEL — Single expandable panel per leg
    ══════════════════════════════════════════════════════════════════════════ */
-function ImageStrip({ images, accentColor }: { images: string[]; accentColor: string }) {
-  if (images.length === 0) return null;
-  const allImages = [...images, ...images, ...images, ...images];
-
-  return (
-    <div className="overflow-hidden relative bg-[#111111]">
-      <div className="absolute left-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-r from-[#111111] to-transparent z-10 pointer-events-none" />
-      <div className="absolute right-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-l from-[#111111] to-transparent z-10 pointer-events-none" />
-      <div className="flex gap-3 animate-scroll py-2" style={{ width: "max-content" }}>
-        {allImages.map((img, i) => (
-          <div
-            key={i}
-            className="shrink-0 w-[320px] md:w-[440px] h-[220px] md:h-[300px] overflow-hidden rounded-sm group"
-          >
-            <img
-              src={img}
-              alt=""
-              className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700"
-              loading="lazy"
-            />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
-   ARC DETAIL SECTION — Magazine-style immersive layout
-   ══════════════════════════════════════════════════════════════════════════ */
-function ArcDetailSection({
+function LegAccordionPanel({
   leg,
-  isActive,
-  onSetActive,
-  onClearActive,
+  isExpanded,
+  onToggle,
+  activeLeg,
+  setActiveLeg,
 }: {
   leg: RouteLeg;
-  isActive: boolean;
-  onSetActive: () => void;
-  onClearActive: () => void;
+  isExpanded: boolean;
+  onToggle: () => void;
+  activeLeg: string | null;
+  setActiveLeg: (id: string | null) => void;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-60px" });
   const images = arcImages[leg.id] || [];
-  const isReversed = leg.legNumber % 2 === 0;
 
   return (
     <div
-      ref={ref}
       id={`leg-${leg.id}`}
-      className="border-b border-[#111111]/10"
+      className={`border transition-colors ${
+        isExpanded ? "border-[#111111]/20 bg-white" : "border-[#111111]/10 bg-white hover:border-[#111111]/20"
+      }`}
     >
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={isInView ? { opacity: 1 } : {}}
-        transition={{ duration: 0.6, ease: "easeOut" }}
+      {/* Header row */}
+      <button
+        suppressHydrationWarning
+        onClick={onToggle}
+        className="w-full px-5 md:px-6 py-5 flex items-center justify-between text-left group gap-4"
       >
-        {/* ─── HERO BANNER ─── */}
-        <div
-          className="relative bg-[#111111] text-white overflow-hidden"
-          style={{ borderBottom: `3px solid ${leg.color}` }}
-        >
-          {/* Huge watermark number */}
-          <div className="absolute top-1/2 -translate-y-1/2 right-0 md:right-12 pointer-events-none select-none">
-            <span
-              className="text-[200px] md:text-[320px] lg:text-[400px] font-display font-medium leading-none opacity-[0.04]"
-              style={{ color: leg.color }}
-            >
-              {String(leg.legNumber).padStart(2, "0")}
-            </span>
-          </div>
+        <div className="flex items-center gap-4 flex-1 min-w-0">
+          <div
+            className="w-4 h-4 shrink-0 rounded-full"
+            style={{ backgroundColor: leg.color }}
+          />
+          <span
+            className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase shrink-0"
+            style={{ color: leg.color }}
+          >
+            Leg {leg.legNumber}
+          </span>
+          <span className="font-display font-medium text-lg md:text-xl group-hover:text-[#FF4D00] transition-colors truncate">
+            {leg.name}
+          </span>
+          <span className="hidden md:inline text-[11px] font-mono tracking-wide text-[#111111]/30 shrink-0">
+            {leg.subtitle}
+          </span>
+          <span className="hidden sm:inline text-[11px] font-mono tracking-wide text-[#111111]/30 shrink-0">
+            {leg.hubCount} Hubs
+          </span>
+        </div>
+        <ChevronDown
+          className={`w-5 h-5 shrink-0 text-[#111111]/30 transition-transform duration-300 ${
+            isExpanded ? "rotate-180" : ""
+          }`}
+        />
+      </button>
 
-          <div className="w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-20 py-16 md:py-24 relative z-10">
-            <div className="max-w-3xl">
-              <div className="flex items-center gap-3 mb-6">
-                <div
-                  className="w-8 h-[2px]"
-                  style={{ backgroundColor: leg.color }}
-                />
-                <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-white/40">
-                  Leg {leg.legNumber} of {routeLegs.length}
-                </span>
-              </div>
-              <h2 className="text-[40px] sm:text-[56px] md:text-[72px] lg:text-[88px] font-display font-medium tracking-[-0.03em] leading-[0.9] mb-6">
-                {leg.name}
-              </h2>
-              <p
-                className="text-xl md:text-2xl font-display font-medium mb-6"
-                style={{ color: leg.color }}
-              >
-                {leg.subtitle}
-              </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <span
-                  className="text-[11px] font-mono font-bold tracking-widest uppercase px-4 py-2 border"
-                  style={{ borderColor: `${leg.color}60`, color: leg.color }}
-                >
-                  {leg.hubCount} Hubs
-                </span>
-                {leg.countries.slice(0, 4).map((c) => (
+      {/* Expandable content */}
+      <AnimatePresence>
+        {isExpanded && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="px-5 md:px-6 pb-6 border-t border-[#111111]/8 pt-6">
+              {/* Countries as tag pills */}
+              <div className="flex flex-wrap gap-2 mb-6">
+                {leg.countries.map((c) => (
                   <span
                     key={c}
-                    className="text-[11px] font-mono tracking-wide text-white/30"
+                    className="text-[11px] font-mono tracking-wide px-3 py-1 border border-[#111111]/10 text-[#111111]/50"
                   >
                     {c}
                   </span>
                 ))}
-                {leg.countries.length > 4 && (
-                  <span className="text-[11px] font-mono tracking-wide text-white/20">
-                    +{leg.countries.length - 4} more
-                  </span>
-                )}
               </div>
-            </div>
-          </div>
-        </div>
 
-        {/* ─── SLIDING IMAGE STRIP ─── */}
-        {images.length > 0 && <ImageStrip images={images} accentColor={leg.color} />}
-
-        {/* ─── STORY SECTION: Historical Anchor + Core Flows ─── */}
-        <div className="w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-20 py-16 md:py-24">
-          <div className={`flex flex-col ${isReversed ? "lg:flex-row-reverse" : "lg:flex-row"} gap-12 lg:gap-20`}>
-            {/* Historical Anchor — large pull-quote style */}
-            <div className="lg:w-1/2">
-              <div className="flex items-center gap-2 mb-6">
-                <Anchor className="w-4 h-4" style={{ color: leg.color }} />
-                <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#111111]/40">
-                  Historical Anchor
-                </span>
-              </div>
-              <p className="text-[22px] md:text-[26px] leading-[1.6] text-[#111111]/80 font-display font-medium">
-                {leg.historicalAnchor}
-              </p>
-              <p className="mt-6 text-base text-[#111111]/40 font-medium">
-                {leg.coreGeography}
-              </p>
-            </div>
-
-            {/* Core Flows — visual icon cards */}
-            <div className="lg:w-1/2">
-              <div className="flex items-center gap-2 mb-6">
-                <Flame className="w-4 h-4" style={{ color: leg.color }} />
-                <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#111111]/40">
-                  Core Flows
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                {[
-                  { icon: Package, label: "Goods", value: leg.coreFlows.goods },
-                  { icon: Banknote, label: "Capital", value: leg.coreFlows.capital },
-                  { icon: Database, label: "Data", value: leg.coreFlows.data },
-                  { icon: Users, label: "People", value: leg.coreFlows.people },
-                ].map((flow, i) => (
-                  <motion.div
-                    key={flow.label}
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={isInView ? { opacity: 1, y: 0 } : {}}
-                    transition={{ duration: 0.5, delay: 0.1 * i }}
-                    className="p-4 md:p-5 bg-white border border-[#111111]/8 hover:border-[#111111]/15 transition-colors group"
-                  >
-                    <div className="flex items-center gap-2 mb-3">
-                      <div
-                        className="w-8 h-8 flex items-center justify-center rounded-sm"
-                        style={{ backgroundColor: `${leg.color}12` }}
-                      >
-                        <flow.icon className="w-4 h-4" style={{ color: leg.color }} />
-                      </div>
-                      <span className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-[#111111]/50">
-                        {flow.label}
-                      </span>
-                    </div>
-                    <p className="text-sm text-[#111111]/60 font-medium leading-[1.6]">
-                      {flow.value}
-                    </p>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* ─── ROUTE DEAL THESIS — full-width accent section ─── */}
-        <div
-          className="relative overflow-hidden"
-          style={{ backgroundColor: `${leg.color}06` }}
-        >
-          <div
-            className="absolute top-0 left-0 w-1 h-full"
-            style={{ backgroundColor: leg.color }}
-          />
-          <div className="w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-20 py-12 md:py-16">
-            <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#FF4D00] mb-3 block">
-              Route Deal Thesis
-            </span>
-            <h3 className="text-[28px] md:text-[36px] lg:text-[44px] font-display font-medium tracking-[-0.02em] leading-[1.1] mb-5 max-w-3xl">
-              {leg.routeDealThesis.title}
-            </h3>
-            <p className="text-base md:text-lg leading-[1.8] text-[#111111]/60 font-medium max-w-2xl">
-              {leg.routeDealThesis.description}
-            </p>
-          </div>
-        </div>
-
-        {/* ─── FRICTION + CULTURAL WEAVING — side by side ─── */}
-        <div className="w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-20 py-16 md:py-24">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-20">
-            {/* The Friction */}
-            <div>
-              <div className="flex items-center gap-2 mb-8">
-                <div
-                  className="w-6 h-[2px]"
-                  style={{ backgroundColor: leg.color }}
-                />
-                <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#111111]/40">
-                  The Friction
-                </span>
-              </div>
-              <div className="space-y-4">
-                {leg.friction.map((f, i) => (
-                  <div
-                    key={i}
-                    className="flex items-start gap-4 p-4 border border-[#111111]/6 hover:border-[#111111]/12 transition-colors"
-                  >
-                    <span
-                      className="text-[10px] font-mono font-bold mt-1 shrink-0 w-5 h-5 flex items-center justify-center rounded-sm"
-                      style={{ backgroundColor: `${leg.color}15`, color: leg.color }}
+              {/* Static image collage */}
+              {images.length > 0 && (
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mb-8">
+                  {images.map((img, i) => (
+                    <div
+                      key={i}
+                      className="h-[160px] md:h-[200px] overflow-hidden border border-[#111111]/8"
                     >
-                      {i + 1}
-                    </span>
-                    <span className="text-base md:text-lg leading-[1.6] text-[#111111]/70 font-medium">{f}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Cultural Weaving */}
-            <div>
-              <div className="flex items-center gap-2 mb-8">
-                <div
-                  className="w-6 h-[2px]"
-                  style={{ backgroundColor: leg.color }}
-                />
-                <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#111111]/40">
-                  Cultural Weaving
-                </span>
-              </div>
-              <div className="space-y-6">
-                {[
-                  { label: "Commons Feast", value: leg.culturalWeaving.commonsFeast, icon: Sun },
-                  { label: "Heritage Walk", value: leg.culturalWeaving.heritageWalk, icon: Compass },
-                  { label: "Ritual Closing", value: leg.culturalWeaving.ritualClosing, icon: Sparkles },
-                ].map((item) => (
-                  <div key={item.label} className="group">
-                    <div className="flex items-center gap-2 mb-2">
-                      <item.icon className="w-3.5 h-3.5" style={{ color: leg.color }} />
-                      <span className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-[#FF4D00]">
-                        {item.label}
-                      </span>
+                      <img
+                        src={img}
+                        alt=""
+                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                        loading="lazy"
+                      />
                     </div>
-                    <p className="text-sm text-[#111111]/55 font-medium leading-[1.7] pl-5">
-                      {item.value}
-                    </p>
+                  ))}
+                </div>
+              )}
+
+              {/* Historical Anchor + Core Flows side by side */}
+              <div className="grid md:grid-cols-2 gap-8 mb-8">
+                <div>
+                  <div className="flex items-center gap-2 mb-4">
+                    <Anchor className="w-4 h-4" style={{ color: leg.color }} />
+                    <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#111111]/40">
+                      Historical Anchor
+                    </span>
                   </div>
-                ))}
+                  <p className="text-base md:text-lg leading-[1.7] text-[#111111]/70 font-medium">
+                    {leg.historicalAnchor}
+                  </p>
+                  <p className="mt-3 text-sm text-[#111111]/35 font-medium">
+                    {leg.coreGeography}
+                  </p>
+                </div>
+                <div>
+                  <div className="flex items-center gap-2 mb-4">
+                    <Flame className="w-4 h-4" style={{ color: leg.color }} />
+                    <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#111111]/40">
+                      Core Flows
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      { icon: Package, label: "Goods", value: leg.coreFlows.goods },
+                      { icon: Banknote, label: "Capital", value: leg.coreFlows.capital },
+                      { icon: Database, label: "Data", value: leg.coreFlows.data },
+                      { icon: Users, label: "People", value: leg.coreFlows.people },
+                    ].map((flow) => (
+                      <div key={flow.label} className="p-3 border border-[#111111]/6">
+                        <div className="flex items-center gap-2 mb-2">
+                          <flow.icon className="w-3.5 h-3.5" style={{ color: leg.color }} />
+                          <span className="text-[9px] font-mono font-bold tracking-[0.15em] uppercase text-[#111111]/40">
+                            {flow.label}
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#111111]/55 font-medium leading-[1.5]">
+                          {flow.value}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Route Deal Thesis */}
+              <div
+                className="border-l-3 pl-5 py-4 mb-8"
+                style={{ borderLeftColor: leg.color, borderLeftWidth: 3 }}
+              >
+                <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#FF4D00] mb-2 block">
+                  Route Deal Thesis
+                </span>
+                <h3 className="text-xl md:text-2xl font-display font-medium mb-3">
+                  {leg.routeDealThesis.title}
+                </h3>
+                <p className="text-sm md:text-base leading-[1.7] text-[#111111]/55 font-medium">
+                  {leg.routeDealThesis.description}
+                </p>
+              </div>
+
+              {/* Friction + Cultural Weaving side by side */}
+              <div className="grid md:grid-cols-2 gap-8 mb-8">
+                <div>
+                  <div className="flex items-center gap-2 mb-4">
+                    <div className="w-5 h-[2px]" style={{ backgroundColor: leg.color }} />
+                    <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#111111]/40">
+                      The Friction
+                    </span>
+                  </div>
+                  <div className="space-y-2">
+                    {leg.friction.map((f, i) => (
+                      <div key={i} className="flex items-start gap-3">
+                        <span
+                          className="text-[9px] font-mono font-bold mt-1.5 shrink-0 w-4 h-4 flex items-center justify-center"
+                          style={{ backgroundColor: `${leg.color}15`, color: leg.color }}
+                        >
+                          {i + 1}
+                        </span>
+                        <span className="text-sm text-[#111111]/65 font-medium leading-[1.5]">{f}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <div className="flex items-center gap-2 mb-4">
+                    <div className="w-5 h-[2px]" style={{ backgroundColor: leg.color }} />
+                    <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#111111]/40">
+                      Cultural Weaving
+                    </span>
+                  </div>
+                  <div className="space-y-4">
+                    {[
+                      { label: "Commons Feast", value: leg.culturalWeaving.commonsFeast, icon: Sun },
+                      { label: "Heritage Walk", value: leg.culturalWeaving.heritageWalk, icon: Compass },
+                      { label: "Ritual Closing", value: leg.culturalWeaving.ritualClosing, icon: Sparkles },
+                    ].map((item) => (
+                      <div key={item.label}>
+                        <div className="flex items-center gap-2 mb-1">
+                          <item.icon className="w-3 h-3" style={{ color: leg.color }} />
+                          <span className="text-[9px] font-mono font-bold tracking-[0.15em] uppercase text-[#FF4D00]">
+                            {item.label}
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#111111]/50 font-medium leading-[1.6] pl-5">
+                          {item.value}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Signature Route Deals */}
+              <div className="mb-8">
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="w-5 h-[2px]" style={{ backgroundColor: leg.color }} />
+                  <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#111111]/40">
+                    Signature Route Deals
+                  </span>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {leg.signatureDeals.map((deal, i) => (
+                    <DealCard key={i} deal={deal} legColor={leg.color} index={i} />
+                  ))}
+                </div>
+              </div>
+
+              {/* Key Cities as tag pills */}
+              <div>
+                <div className="flex items-center gap-2 mb-4">
+                  <MapPin className="w-4 h-4" style={{ color: leg.color }} />
+                  <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#111111]/40">
+                    Key Cities
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {leg.keyCities.map((city) => (
+                    <span
+                      key={city.name}
+                      className="text-[11px] font-mono px-3 py-1.5 border text-[#111111]/60"
+                      style={{ borderColor: `${leg.color}30` }}
+                    >
+                      <MapPin className="w-3 h-3 inline mr-1" style={{ color: leg.color }} />
+                      {city.name}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-
-        {/* ─── SIGNATURE ROUTE DEALS — horizontal card grid ─── */}
-        <div className="bg-[#FAFAFA] border-t border-b border-[#111111]/8">
-          <div className="w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-20 py-16 md:py-24">
-            <div className="flex items-center gap-2 mb-8">
-              <div
-                className="w-6 h-[2px]"
-                style={{ backgroundColor: leg.color }}
-              />
-              <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#111111]/40">
-                Signature Route Deals
-              </span>
-            </div>
-            <div className="grid sm:grid-cols-2 gap-4">
-              {leg.signatureDeals.map((deal, i) => (
-                <DealCard key={i} deal={deal} legColor={leg.color} index={i} />
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* ─── KEY CITIES — visual cards with accent bar ─── */}
-        <div className="w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-20 py-16 md:py-24">
-          <div className="flex items-center gap-2 mb-8">
-            <MapPin className="w-4 h-4" style={{ color: leg.color }} />
-            <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#111111]/40">
-              Key Cities
-            </span>
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {leg.keyCities.map((city, i) => (
-              <motion.div
-                key={city.name}
-                initial={{ opacity: 0, y: 10 }}
-                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.4, delay: 0.05 * i }}
-                className="p-5 border border-[#111111]/8 hover:border-[#111111]/15 transition-colors group"
-              >
-                <div
-                  className="w-8 h-[2px] mb-4 group-hover:w-12 transition-all duration-300"
-                  style={{ backgroundColor: leg.color }}
-                />
-                <div className="font-display font-medium text-lg mb-1">
-                  {city.name}
-                </div>
-                <div className="text-sm text-[#111111]/45 leading-[1.5]">
-                  {city.description}
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
