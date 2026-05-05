@@ -663,28 +663,26 @@ function ArcSections({
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   AUTO-SCROLLING IMAGE STRIP
+   AUTO-SCROLLING IMAGE STRIP (enhanced — dark bg, larger cards, parallax feel)
    ══════════════════════════════════════════════════════════════════════════ */
 function ImageStrip({ images, accentColor }: { images: string[]; accentColor: string }) {
   if (images.length === 0) return null;
-  // Duplicate images for seamless loop — 4 copies ensures enough width for smooth scrolling
   const allImages = [...images, ...images, ...images, ...images];
 
   return (
-    <div className="overflow-hidden relative">
-      {/* Fade edges */}
-      <div className="absolute left-0 top-0 bottom-0 w-12 md:w-24 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none" />
-      <div className="absolute right-0 top-0 bottom-0 w-12 md:w-24 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
-      <div className="flex gap-4 animate-scroll" style={{ width: "max-content" }}>
+    <div className="overflow-hidden relative bg-[#111111]">
+      <div className="absolute left-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-r from-[#111111] to-transparent z-10 pointer-events-none" />
+      <div className="absolute right-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-l from-[#111111] to-transparent z-10 pointer-events-none" />
+      <div className="flex gap-3 animate-scroll py-2" style={{ width: "max-content" }}>
         {allImages.map((img, i) => (
           <div
             key={i}
-            className="shrink-0 w-[300px] md:w-[400px] h-[200px] md:h-[280px] overflow-hidden border border-[#111111]/10"
+            className="shrink-0 w-[320px] md:w-[440px] h-[220px] md:h-[300px] overflow-hidden rounded-sm group"
           >
             <img
               src={img}
               alt=""
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700"
               loading="lazy"
             />
           </div>
@@ -695,7 +693,7 @@ function ImageStrip({ images, accentColor }: { images: string[]; accentColor: st
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   ARC DETAIL SECTION (per leg — full-width)
+   ARC DETAIL SECTION — Magazine-style immersive layout
    ══════════════════════════════════════════════════════════════════════════ */
 function ArcDetailSection({
   leg,
@@ -710,151 +708,159 @@ function ArcDetailSection({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-60px" });
-  const isEven = leg.legNumber % 2 === 0;
   const images = arcImages[leg.id] || [];
+  const isReversed = leg.legNumber % 2 === 0;
 
   return (
     <div
       ref={ref}
       id={`leg-${leg.id}`}
-      className={`border-b border-[#111111]/10 ${
-        isEven ? "bg-[#FAFAFA]" : "bg-white"
-      }`}
+      className="border-b border-[#111111]/10"
     >
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={isInView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.8, ease: "easeOut" }}
-        className="px-6 md:px-12 lg:px-16 py-16 md:py-24"
+        initial={{ opacity: 0 }}
+        animate={isInView ? { opacity: 1 } : {}}
+        transition={{ duration: 0.6, ease: "easeOut" }}
       >
-        {/* Leg Header */}
-        <div className="mb-8 md:mb-12">
-          <div className="flex items-center gap-3 mb-6">
-            <div
-              className="w-3 h-3"
-              style={{ backgroundColor: leg.color }}
-            />
-            <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#FF4D00]">
-              Leg {leg.legNumber} of {routeLegs.length}
-            </span>
-          </div>
-          <h2 className="text-[36px] sm:text-[48px] md:text-[64px] font-display font-medium tracking-[-0.03em] leading-[0.9] mb-4">
-            {leg.name}
-          </h2>
-          <div className="flex flex-wrap items-center gap-4 text-[#111111]/50">
-            <span className="text-lg font-display font-medium">
-              {leg.subtitle}
-            </span>
+        {/* ─── HERO BANNER ─── */}
+        <div
+          className="relative bg-[#111111] text-white overflow-hidden"
+          style={{ borderBottom: `3px solid ${leg.color}` }}
+        >
+          {/* Huge watermark number */}
+          <div className="absolute top-1/2 -translate-y-1/2 right-0 md:right-12 pointer-events-none select-none">
             <span
-              className="text-[11px] font-mono font-bold tracking-widest uppercase px-3 py-1 border"
-              style={{ borderColor: `${leg.color}40` }}
+              className="text-[200px] md:text-[320px] lg:text-[400px] font-display font-medium leading-none opacity-[0.04]"
+              style={{ color: leg.color }}
             >
-              {leg.hubCount} Hubs
+              {String(leg.legNumber).padStart(2, "0")}
             </span>
           </div>
-          <div className="flex flex-wrap gap-2 mt-4">
-            {leg.countries.map((c) => (
-              <span
-                key={c}
-                className="text-[11px] font-mono tracking-wide text-[#111111]/40"
-              >
-                {c}
-              </span>
-            ))}
-          </div>
-        </div>
 
-        {/* Sliding Image Collage */}
-        {images.length > 0 && (
-          <div className="mb-12 md:mb-16 -mx-6 md:-mx-12 lg:-mx-16">
-            <ImageStrip images={images} accentColor={leg.color} />
-          </div>
-        )}
-
-        {/* Historical Anchor */}
-        <div className="mb-12 md:mb-16">
-          <div className="flex items-center gap-2 mb-4">
-            <Anchor className="w-4 h-4 text-[#FF4D00]" />
-            <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#111111]/40">
-              Historical Anchor
-            </span>
-          </div>
-          <p className="text-[18px] md:text-[20px] leading-[1.8] text-[#111111]/70 font-medium max-w-3xl">
-            {leg.historicalAnchor}
-          </p>
-        </div>
-
-        {/* Core Flows */}
-        <div className="mb-12 md:mb-16">
-          <div className="flex items-center gap-2 mb-6">
-            <Flame className="w-4 h-4 text-[#FF4D00]" />
-            <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#111111]/40">
-              Core Flows
-            </span>
-          </div>
-          <div className="grid sm:grid-cols-2 gap-4">
-            {[
-              { icon: Package, label: "Goods", value: leg.coreFlows.goods },
-              { icon: Banknote, label: "Capital", value: leg.coreFlows.capital },
-              { icon: Database, label: "Data", value: leg.coreFlows.data },
-              { icon: Users, label: "People", value: leg.coreFlows.people },
-            ].map((flow) => (
-              <div
-                key={flow.label}
-                className="border border-[#111111]/10 p-5 hover:border-[#111111]/20 transition-colors"
-              >
-                <div className="flex items-center gap-2 mb-2">
-                  <flow.icon className="w-4 h-4" style={{ color: leg.color }} />
-                  <span className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-[#111111]/40">
-                    {flow.label}
-                  </span>
-                </div>
-                <p className="text-sm text-[#111111]/70 font-medium leading-[1.6]">
-                  {flow.value}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* The Friction */}
-        <div className="mb-12 md:mb-16">
-          <div className="flex items-center gap-2 mb-6">
-            <Flame className="w-4 h-4 text-[#FF4D00]" />
-            <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#111111]/40">
-              The Friction
-            </span>
-          </div>
-          <div className="space-y-3">
-            {leg.friction.map((f, i) => (
-              <div
-                key={i}
-                className="flex items-start gap-3 text-[#111111]/70 font-medium"
-              >
-                <span
-                  className="font-mono text-sm mt-0.5"
-                  style={{ color: leg.color }}
-                >
-                  →
+          <div className="w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-20 py-16 md:py-24 relative z-10">
+            <div className="max-w-3xl">
+              <div className="flex items-center gap-3 mb-6">
+                <div
+                  className="w-8 h-[2px]"
+                  style={{ backgroundColor: leg.color }}
+                />
+                <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-white/40">
+                  Leg {leg.legNumber} of {routeLegs.length}
                 </span>
-                <span className="text-base md:text-lg leading-[1.6]">{f}</span>
               </div>
-            ))}
+              <h2 className="text-[40px] sm:text-[56px] md:text-[72px] lg:text-[88px] font-display font-medium tracking-[-0.03em] leading-[0.9] mb-6">
+                {leg.name}
+              </h2>
+              <p
+                className="text-xl md:text-2xl font-display font-medium mb-6"
+                style={{ color: leg.color }}
+              >
+                {leg.subtitle}
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <span
+                  className="text-[11px] font-mono font-bold tracking-widest uppercase px-4 py-2 border"
+                  style={{ borderColor: `${leg.color}60`, color: leg.color }}
+                >
+                  {leg.hubCount} Hubs
+                </span>
+                {leg.countries.slice(0, 4).map((c) => (
+                  <span
+                    key={c}
+                    className="text-[11px] font-mono tracking-wide text-white/30"
+                  >
+                    {c}
+                  </span>
+                ))}
+                {leg.countries.length > 4 && (
+                  <span className="text-[11px] font-mono tracking-wide text-white/20">
+                    +{leg.countries.length - 4} more
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Route Deal Thesis */}
-        <div className="mb-12 md:mb-16">
-          <div
-            className="border-l-4 pl-6 md:pl-8 py-6"
-            style={{ borderColor: leg.color }}
-          >
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#FF4D00]">
-                Route Deal Thesis
-              </span>
+        {/* ─── SLIDING IMAGE STRIP ─── */}
+        {images.length > 0 && <ImageStrip images={images} accentColor={leg.color} />}
+
+        {/* ─── STORY SECTION: Historical Anchor + Core Flows ─── */}
+        <div className="w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-20 py-16 md:py-24">
+          <div className={`flex flex-col ${isReversed ? "lg:flex-row-reverse" : "lg:flex-row"} gap-12 lg:gap-20`}>
+            {/* Historical Anchor — large pull-quote style */}
+            <div className="lg:w-1/2">
+              <div className="flex items-center gap-2 mb-6">
+                <Anchor className="w-4 h-4" style={{ color: leg.color }} />
+                <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#111111]/40">
+                  Historical Anchor
+                </span>
+              </div>
+              <p className="text-[22px] md:text-[26px] leading-[1.6] text-[#111111]/80 font-display font-medium">
+                {leg.historicalAnchor}
+              </p>
+              <p className="mt-6 text-base text-[#111111]/40 font-medium">
+                {leg.coreGeography}
+              </p>
             </div>
-            <h3 className="text-2xl md:text-3xl font-display font-medium mb-4">
+
+            {/* Core Flows — visual icon cards */}
+            <div className="lg:w-1/2">
+              <div className="flex items-center gap-2 mb-6">
+                <Flame className="w-4 h-4" style={{ color: leg.color }} />
+                <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#111111]/40">
+                  Core Flows
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { icon: Package, label: "Goods", value: leg.coreFlows.goods },
+                  { icon: Banknote, label: "Capital", value: leg.coreFlows.capital },
+                  { icon: Database, label: "Data", value: leg.coreFlows.data },
+                  { icon: Users, label: "People", value: leg.coreFlows.people },
+                ].map((flow, i) => (
+                  <motion.div
+                    key={flow.label}
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={isInView ? { opacity: 1, y: 0 } : {}}
+                    transition={{ duration: 0.5, delay: 0.1 * i }}
+                    className="p-4 md:p-5 bg-white border border-[#111111]/8 hover:border-[#111111]/15 transition-colors group"
+                  >
+                    <div className="flex items-center gap-2 mb-3">
+                      <div
+                        className="w-8 h-8 flex items-center justify-center rounded-sm"
+                        style={{ backgroundColor: `${leg.color}12` }}
+                      >
+                        <flow.icon className="w-4 h-4" style={{ color: leg.color }} />
+                      </div>
+                      <span className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-[#111111]/50">
+                        {flow.label}
+                      </span>
+                    </div>
+                    <p className="text-sm text-[#111111]/60 font-medium leading-[1.6]">
+                      {flow.value}
+                    </p>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ─── ROUTE DEAL THESIS — full-width accent section ─── */}
+        <div
+          className="relative overflow-hidden"
+          style={{ backgroundColor: `${leg.color}06` }}
+        >
+          <div
+            className="absolute top-0 left-0 w-1 h-full"
+            style={{ backgroundColor: leg.color }}
+          />
+          <div className="w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-20 py-12 md:py-16">
+            <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#FF4D00] mb-3 block">
+              Route Deal Thesis
+            </span>
+            <h3 className="text-[28px] md:text-[36px] lg:text-[44px] font-display font-medium tracking-[-0.02em] leading-[1.1] mb-5 max-w-3xl">
               {leg.routeDealThesis.title}
             </h3>
             <p className="text-base md:text-lg leading-[1.8] text-[#111111]/60 font-medium max-w-2xl">
@@ -863,79 +869,120 @@ function ArcDetailSection({
           </div>
         </div>
 
-        {/* Signature Route Deals */}
-        <div className="mb-12 md:mb-16">
-          <div className="flex items-center gap-2 mb-6">
-            <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#111111]/40">
-              Signature Route Deals
-            </span>
-          </div>
-          <div className="space-y-3">
-            {leg.signatureDeals.map((deal, i) => (
-              <DealCard key={i} deal={deal} legColor={leg.color} index={i} />
-            ))}
+        {/* ─── FRICTION + CULTURAL WEAVING — side by side ─── */}
+        <div className="w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-20 py-16 md:py-24">
+          <div className="grid lg:grid-cols-2 gap-12 lg:gap-20">
+            {/* The Friction */}
+            <div>
+              <div className="flex items-center gap-2 mb-8">
+                <div
+                  className="w-6 h-[2px]"
+                  style={{ backgroundColor: leg.color }}
+                />
+                <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#111111]/40">
+                  The Friction
+                </span>
+              </div>
+              <div className="space-y-4">
+                {leg.friction.map((f, i) => (
+                  <div
+                    key={i}
+                    className="flex items-start gap-4 p-4 border border-[#111111]/6 hover:border-[#111111]/12 transition-colors"
+                  >
+                    <span
+                      className="text-[10px] font-mono font-bold mt-1 shrink-0 w-5 h-5 flex items-center justify-center rounded-sm"
+                      style={{ backgroundColor: `${leg.color}15`, color: leg.color }}
+                    >
+                      {i + 1}
+                    </span>
+                    <span className="text-base md:text-lg leading-[1.6] text-[#111111]/70 font-medium">{f}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Cultural Weaving */}
+            <div>
+              <div className="flex items-center gap-2 mb-8">
+                <div
+                  className="w-6 h-[2px]"
+                  style={{ backgroundColor: leg.color }}
+                />
+                <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#111111]/40">
+                  Cultural Weaving
+                </span>
+              </div>
+              <div className="space-y-6">
+                {[
+                  { label: "Commons Feast", value: leg.culturalWeaving.commonsFeast, icon: Sun },
+                  { label: "Heritage Walk", value: leg.culturalWeaving.heritageWalk, icon: Compass },
+                  { label: "Ritual Closing", value: leg.culturalWeaving.ritualClosing, icon: Sparkles },
+                ].map((item) => (
+                  <div key={item.label} className="group">
+                    <div className="flex items-center gap-2 mb-2">
+                      <item.icon className="w-3.5 h-3.5" style={{ color: leg.color }} />
+                      <span className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-[#FF4D00]">
+                        {item.label}
+                      </span>
+                    </div>
+                    <p className="text-sm text-[#111111]/55 font-medium leading-[1.7] pl-5">
+                      {item.value}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Cultural Weaving */}
-        <div className="mb-12 md:mb-16">
-          <div className="flex items-center gap-2 mb-6">
-            <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#111111]/40">
-              Cultural Weaving
-            </span>
-          </div>
-          <div className="grid sm:grid-cols-3 gap-6">
-            <div>
-              <div className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-[#FF4D00] mb-3">
-                Commons Feast
-              </div>
-              <p className="text-sm text-[#111111]/60 font-medium leading-[1.7]">
-                {leg.culturalWeaving.commonsFeast}
-              </p>
+        {/* ─── SIGNATURE ROUTE DEALS — horizontal card grid ─── */}
+        <div className="bg-[#FAFAFA] border-t border-b border-[#111111]/8">
+          <div className="w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-20 py-16 md:py-24">
+            <div className="flex items-center gap-2 mb-8">
+              <div
+                className="w-6 h-[2px]"
+                style={{ backgroundColor: leg.color }}
+              />
+              <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#111111]/40">
+                Signature Route Deals
+              </span>
             </div>
-            <div>
-              <div className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-[#FF4D00] mb-3">
-                Heritage Walk
-              </div>
-              <p className="text-sm text-[#111111]/60 font-medium leading-[1.7]">
-                {leg.culturalWeaving.heritageWalk}
-              </p>
-            </div>
-            <div>
-              <div className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-[#FF4D00] mb-3">
-                Ritual Closing
-              </div>
-              <p className="text-sm text-[#111111]/60 font-medium leading-[1.7]">
-                {leg.culturalWeaving.ritualClosing}
-              </p>
+            <div className="grid sm:grid-cols-2 gap-4">
+              {leg.signatureDeals.map((deal, i) => (
+                <DealCard key={i} deal={deal} legColor={leg.color} index={i} />
+              ))}
             </div>
           </div>
         </div>
 
-        {/* Key Cities */}
-        <div>
-          <div className="flex items-center gap-2 mb-6">
-            <MapPin className="w-4 h-4 text-[#FF4D00]" />
+        {/* ─── KEY CITIES — visual cards with accent bar ─── */}
+        <div className="w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-20 py-16 md:py-24">
+          <div className="flex items-center gap-2 mb-8">
+            <MapPin className="w-4 h-4" style={{ color: leg.color }} />
             <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#111111]/40">
               Key Cities
             </span>
           </div>
-          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
-            {leg.keyCities.map((city) => (
-              <div key={city.name} className="flex items-start gap-3">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {leg.keyCities.map((city, i) => (
+              <motion.div
+                key={city.name}
+                initial={{ opacity: 0, y: 10 }}
+                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.4, delay: 0.05 * i }}
+                className="p-5 border border-[#111111]/8 hover:border-[#111111]/15 transition-colors group"
+              >
                 <div
-                  className="w-2 h-2 rounded-full mt-2 shrink-0"
+                  className="w-8 h-[2px] mb-4 group-hover:w-12 transition-all duration-300"
                   style={{ backgroundColor: leg.color }}
                 />
-                <div>
-                  <div className="font-display font-medium text-base">
-                    {city.name}
-                  </div>
-                  <div className="text-sm text-[#111111]/50 leading-[1.5]">
-                    {city.description}
-                  </div>
+                <div className="font-display font-medium text-lg mb-1">
+                  {city.name}
                 </div>
-              </div>
+                <div className="text-sm text-[#111111]/45 leading-[1.5]">
+                  {city.description}
+                </div>
+              </motion.div>
             ))}
           </div>
         </div>
