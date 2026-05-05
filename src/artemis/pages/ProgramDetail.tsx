@@ -95,17 +95,19 @@ export function ProgramDetail() {
   return (
     <div className="bg-white text-[#1B1C1E] min-h-screen selection:bg-[#FF9CDF] selection:text-white pb-0 overflow-x-hidden">
       
-      {/* ── HERO SECTION — Title top, text left + button right below ── */}
+      {/* ── HERO SECTION — Title + description left, button right (matches Hexa blueprint) ── */}
       <section className="pt-32 pb-16 px-6 lg:px-12 w-full max-w-[1400px] mx-auto">
-        <div className="mb-12">
-          <h1 className="text-5xl md:text-7xl lg:text-[100px] font-display font-medium uppercase leading-[0.9] text-[#1B1C1E] tracking-tighter mb-8">
-            {program.title}
-          </h1>
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-            <p className="text-xl md:text-[22px] text-[#1B1C1E]/60 leading-relaxed md:max-w-lg">
+        <div className="mb-12 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+          <div className="flex-1">
+            <h1 className="text-5xl md:text-7xl lg:text-[100px] font-display font-medium uppercase leading-[0.9] text-[#1B1C1E] tracking-tighter mb-6">
+              {program.title}
+            </h1>
+            <p className="text-lg text-[#1B1C1E]/60 leading-relaxed max-w-xl">
               {program.desc}
             </p>
-            <button className="inline-flex items-center justify-center gap-2 bg-[#1B1C1E] text-white px-8 py-4 rounded-full text-sm font-medium hover:bg-black transition-transform hover:scale-105 flex-shrink-0 self-start md:self-auto">
+          </div>
+          <div className="flex-shrink-0 self-start md:self-end">
+            <button className="inline-flex items-center justify-center gap-2 bg-[#1B1C1E] text-white px-8 py-4 rounded-full text-sm font-medium hover:bg-black transition-transform hover:scale-105">
               Start your company <svg width="18" height="15" viewBox="0 0 18 15" fill="none" xmlns="http://www.w3.org/2000/svg" className="ml-1"><path d="M11 1L17 7M17 7L11 13M17 7H0" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
             </button>
           </div>
