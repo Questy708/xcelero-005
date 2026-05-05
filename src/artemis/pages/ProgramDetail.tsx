@@ -96,14 +96,14 @@ export function ProgramDetail() {
 
       <section id="how-we-help" className="py-24 lg:py-32 px-6 lg:px-12 max-w-[1400px] mx-auto relative">
          <div className="grid lg:grid-cols-12 gap-16 lg:gap-24 items-start">
-            <div className="lg:col-span-5 lg:sticky lg:top-32">
+            <div className="lg:col-span-5 lg:sticky lg:top-32 self-start">
                <div className="space-y-10">
                   <div className="flex items-center mb-6">
                     <span className="text-[#FF4D00] text-[10px] mr-2">&#9679;</span>
                     <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#1B1C1E]/60">How we help you</span>
                   </div>
                   <p className="text-3xl lg:text-[40px] font-medium leading-[1.3] text-[#1B1C1E] tracking-tight">
-                    We build the company together and provide you with everything you need to 10x your chances - <span className="underline decoration-1 underline-offset-4">for 25% of the company</span>. <span className="text-[#1B1C1E]/40">In 12 months you will...</span>
+                    {program.howWeHelpIntro || "We build the company together and provide you with everything you need to 10x your chances. In 12 months you will..."}
                   </p>
                </div>
             </div>
@@ -147,13 +147,23 @@ export function ProgramDetail() {
          </div>
       </section>
 
-      {/* What You Get Grid */}
+      {/* An Unfair Starting Line — with 6 features + photo collage */}
       {(program.features && program.features.length > 0) && (
         <section id="what-you-get" className="py-24 lg:py-32 px-6 lg:px-12 bg-[#F9F9F9]">
            <div className="max-w-[1400px] mx-auto">
-              <h2 className="text-4xl lg:text-5xl font-display font-medium mb-16">An unfair starting line</h2>
+              {/* Program-specific header */}
+              <div className="mb-16 md:mb-20">
+                <div className="flex items-center mb-6">
+                  <span className="text-[#FF4D00] text-[10px] mr-2">&#9679;</span>
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#1B1C1E]/60">What sets us apart</span>
+                </div>
+                <h2 className="text-4xl lg:text-5xl font-display font-medium">
+                  {program.unfairAdvantageTitle || "An unfair starting line"}
+                </h2>
+              </div>
 
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-16">
+              {/* 6 features in a 3-column grid */}
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-16 mb-20 md:mb-28">
                  {program.features.map((feature, i) => {
                    const IconComponent = iconMap[feature.icon || 'Shield'] || Shield;
                    return (
@@ -169,6 +179,57 @@ export function ProgramDetail() {
                    );
                  })}
               </div>
+
+              {/* Photo collage — two-column layout matching screenshot */}
+              {program.unfairAdvantageImages && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
+                  {/* Left column: image on top + testimonial block below */}
+                  <div className="flex flex-col">
+                    <div className="aspect-square overflow-hidden">
+                      <img
+                        src={program.unfairAdvantageImages.left}
+                        alt={`${program.title} program in action`}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    {program.testimonial && (
+                      <div className="bg-[#EFEFEF] p-8 md:p-10 flex-1 flex flex-col justify-between">
+                        <div>
+                          <div className="flex items-center justify-between mb-6">
+                            <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#1B1C1E]/40">What they say</span>
+                            <span className="font-mono text-[10px] text-[#1B1C1E]/30">03 — 03</span>
+                          </div>
+                          <p className="text-lg md:text-xl font-medium leading-[1.5] text-[#1B1C1E]/80 mb-8">
+                            &ldquo;{program.testimonial.quote}&rdquo;
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-4 pt-4 border-t border-[#1B1C1E]/10">
+                          <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-200 shrink-0">
+                            <img
+                              src={program.testimonial.image}
+                              alt={program.testimonial.author}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                          <div>
+                            <div className="font-medium text-sm text-[#1B1C1E]">{program.testimonial.author}</div>
+                            <div className="text-xs text-[#1B1C1E]/50">{program.testimonial.role}</div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Right column: single large portrait photo */}
+                  <div className="aspect-square md:aspect-auto md:min-h-[600px] overflow-hidden">
+                    <img
+                      src={program.unfairAdvantageImages.right}
+                      alt={`${program.title} community`}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </div>
+              )}
            </div>
         </section>
       )}

@@ -13,7 +13,10 @@ export interface ProgramDetail {
   image: string;
   stats?: { label: string; value: string }[];
   process?: { title: string; desc: string; extended?: string }[];
+  howWeHelpIntro?: string;
   features?: { title: string; desc: string; icon?: string }[];
+  unfairAdvantageTitle?: string;
+  unfairAdvantageImages?: { left: string; right: string };
   companies?: { name: string; desc: string; focus: string; field: string; funding: string; teamSize: string; categories: string; location: string }[];
   isForYouIf?: string[];
   faqs?: { q: string; a: string }[];
@@ -68,12 +71,20 @@ export const programsData: ProgramDetail[] = [
         extended: "The final phase ensures the venture can survive without its original builders. Local permanent operators are recruited and trained. Operational efficiency must exceed 80% across all KPIs. Month 24 is a hard cliff: the stipend stops instantly and there is no grace period. The top 3% of Xcitizens — the 'Keepers' — transition to permanent payrolls within the spun-out entity. The remaining 97% — 'The Cycled' — are severed with performance equity grants carrying 36-month vesting schedules. This is by design: the League builds ventures, not lifetime employment."
       }
     ],
+    howWeHelpIntro: "We deploy you into a ten-person Pod with five complementary archetypes and arm you with the League's full infrastructure — from XEmbassy workspaces to anchor partner networks. In 24 months you will...",
     features: [
       { title: "The Supremacy Clause", desc: "Mandates absolute supersederation of individual interests by the League. Breakthroughs are shared across the network — no Pod hoards an advantage. When one Stack discovers a solution, every Stack benefits. Individual IP claims are subordinate to the League Commons.", icon: "Shield" },
       { title: "The Kill Switch", desc: "Immediate termination for failure to meet quarterly Gate thresholds. Zero margin for error. A Pod that misses Gate metrics is dissolved within 48 hours — assets redistributed, Xcitizens reassigned. There is no appeals process and no extension.", icon: "Zap" },
       { title: "Six Archetypes", desc: "Pods matched using Pilot, Builder, Hustler, Operator, Tracker, and Comms archetypes. Each archetype fills a precise operational role: Pilots set direction, Builders construct, Hustlers close, Operators maintain, Trackers surveil, and Comms translate. No Pod is complete without all six.", icon: "Users" },
-      { title: "Neural Link Protocol", desc: "Real-time biometric and cognitive monitoring for optimal pod performance. Heart rate variability, sleep patterns, stress indicators, and cognitive load are tracked continuously. The system flags performance degradation before the Pod is aware of it, enabling preemptive intervention.", icon: "Activity" }
+      { title: "Neural Link Protocol", desc: "Real-time biometric and cognitive monitoring for optimal pod performance. Heart rate variability, sleep patterns, stress indicators, and cognitive load are tracked continuously. The system flags performance degradation before the Pod is aware of it, enabling preemptive intervention.", icon: "Activity" },
+      { title: "Gate System", desc: "Quarterly performance gates with binary pass/fail outcomes. Each Gate has precise mathematical thresholds — no subjective evaluation, no committee votes. Either your Pod hits the numbers or it doesn't. The clarity of the Gate system eliminates politics and focuses every Pod on measurable execution.", icon: "Target" },
+      { title: "League Commons", desc: "Shared IP, infrastructure, and intelligence across the entire Hansa network. When one Pod cracks a supply chain problem in Lagos, every Pod in Accra, Nairobi, and Cairo benefits immediately. The Commons accelerates every venture by eliminating redundant problem-solving.", icon: "Globe" }
     ],
+    unfairAdvantageTitle: "The xHansa Unfair Advantage",
+    unfairAdvantageImages: {
+      left: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80",
+      right: "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=800&q=80"
+    },
     isForYouIf: [
       "You are an informal economy operator, grassroots worker, or self-taught engineer.",
       "You thrive under extreme resource constraint and cognitive exhaustion.",
@@ -163,12 +174,20 @@ export const programsData: ProgramDetail[] = [
         extended: "A launchpad for the future where you showcase your vision. Demo Day is not a rehearsed performance — it is a live-fire exercise. Founders present to a curated audience of thousands of VC firms, angel investors, and strategic partners who have been pre-briefed on each company. The format is designed to create competitive tension and accelerate due diligence timelines from months to weeks."
       }
     ],
+    howWeHelpIntro: "We embed with your company for 4 months across 19 cities, pairing you with dedicated partners who treat your success like a doctoral thesis — and back it with $620k in institutional-grade capital. In 4 months you will...",
     features: [
       { title: "Hyper-Localized Global Immersion", desc: "Immersion takes startups through diverse innovation ecosystems in multiple global cities for unique market insights. Each city is selected to stress-test a different assumption about your business model — regulatory risk in one, customer behavior in another, supply chain resilience in a third. Across 19 cities, you build a global mental model that local-only founders cannot match.", icon: "Globe" },
       { title: "Elite Mentorship Syndicate", desc: "A curated group of serial entrepreneurs, tech titans, and industry disruptors committed to your success. Mentors are not figureheads — they commit to a minimum of 10 hours per month per company and are evaluated on founder outcomes, not attendance.", icon: "Users" },
       { title: "Elite Funding Package", desc: "$120,000 for 3% equity at $5M valuation cap + $500,000 uncapped SAFE. The structure is designed to align incentives: the fixed equity prevents dilution anxiety, while the uncapped SAFE provides follow-on capital without renegotiation.", icon: "Zap" },
-      { title: "Alumni Economic Carry", desc: "Economic participation in the fund's carry equivalent to profit from $10,000 of 'money at work,' vesting after 1 year. Alumni are not just graduates — they become economic stakeholders in every future cohort's success.", icon: "Activity" }
+      { title: "Alumni Economic Carry", desc: "Economic participation in the fund's carry equivalent to profit from $10,000 of 'money at work,' vesting after 1 year. Alumni are not just graduates — they become economic stakeholders in every future cohort's success.", icon: "Activity" },
+      { title: "Pitch Matrix Training", desc: "Institutional-grade narrative construction that goes beyond slide design. Founders learn the psychology of capital allocation, anticipate objection patterns, and construct investment theses that survive hostile questioning. Every founder presents to a mock investment committee of former VC partners before Demo Day.", icon: "Target" },
+      { title: "Cohort Peer Network", desc: "Structured forums where founders from similar industries exchange hard-won insights, challenge assumptions, and surface blind spots. The cohort becomes a peer review board — often the most valuable feedback comes not from partners but from other founders solving adjacent problems.", icon: "Workflow" }
     ],
+    unfairAdvantageTitle: "The Accelerator Unfair Advantage",
+    unfairAdvantageImages: {
+      left: "https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&w=800&q=80",
+      right: "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=800&q=80"
+    },
     isForYouIf: [
       "You are an exceptional founder looking to redefine the future of innovation.",
       "You want to think bigger, execute faster, and 10x your odds.",
@@ -245,12 +264,20 @@ export const programsData: ProgramDetail[] = [
         extended: "Pilot Partnerships validate technologies and assess investment potential. Once validated, the NewCo is spun out as an independent entity with its own cap table, governance, and strategic direction. The Studio's involvement transitions from operator to shareholder. The NewCo seeks external investment, forms strategic partnerships, and scales operations using the Playbook and infrastructure built during the Studio phase."
       }
     ],
+    howWeHelpIntro: "We co-create ventures with Fortune 500 partners and government agencies, providing the full Studio infrastructure — from technology blueprinting to IP powerhouses to first-customer contracts. From ideation to spinout you will...",
     features: [
       { title: "High-Velocity Creation", desc: "A journey designed to accelerate startups with unparalleled speed. The Studio compresses years of validation into months by eliminating the friction of independent company formation — shared infrastructure, parallel experimentation, and rapid kill decisions keep the velocity high.", icon: "Zap" },
       { title: "Technology Blueprinting", desc: "Research backed by interdisciplinary teams creating solid foundations. Before a single line of code is written or a single hire is made, the Studio produces a technology blueprint — a comprehensive analysis of the technical landscape, competitive dynamics, and feasibility thresholds that de-risk the entire venture creation process.", icon: "Workflow" },
       { title: "Fortune 500 Network", desc: "Direct access to industry giants and government agencies for co-creation. These are not advisory relationships — they are commercial partnerships with real procurement budgets, pilot programs, and distribution channels. Studio ventures get their first customers before they are formally incorporated.", icon: "Users" },
-      { title: "IP Powerhouse", desc: "Shared resources and expertise that would otherwise be inaccessible. The Studio's IP portfolio — patents, trade secrets, proprietary datasets — is available to all ProtoCos and NewCos. This shared IP infrastructure gives Studio ventures an unfair advantage over independent startups starting from zero.", icon: "Shield" }
+      { title: "IP Powerhouse", desc: "Shared resources and expertise that would otherwise be inaccessible. The Studio's IP portfolio — patents, trade secrets, proprietary datasets — is available to all ProtoCos and NewCos. This shared IP infrastructure gives Studio ventures an unfair advantage over independent startups starting from zero.", icon: "Shield" },
+      { title: "ProtoCo Rapid Validation", desc: "Lightweight, resource-constrained experiments designed to validate or invalidate core assumptions rapidly. ProtoCos are disposable vehicles for learning — those that survive iteration graduate to NewCo; those that don't are cleanly wound down with lessons absorbed into the next cycle.", icon: "Activity" },
+      { title: "Operational Infrastructure", desc: "The Studio provides legal, finance, HR, and governance infrastructure so the NewCo team can focus exclusively on building and selling. No distractions, no administrative overhead — just pure execution against the validated blueprint.", icon: "Globe" }
     ],
+    unfairAdvantageTitle: "The Studio Unfair Advantage",
+    unfairAdvantageImages: {
+      left: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
+      right: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80"
+    },
     isForYouIf: [
       "You are a seasoned scientist or operational executive looking to fuel growth.",
       "You want to tackle complex issues affecting cities and industries.",
@@ -332,12 +359,20 @@ export const programsData: ProgramDetail[] = [
         extended: "The researcher often serves as Chief Scientist in the new entity. ProtoCo Genesis is the formal incorporation of the venture — cap table, governance, IP transfer agreements, and initial funding from the League's grant pool. The Fellow transitions from academic to founder, supported by the full weight of the Hanseatic infrastructure."
       }
     ],
+    howWeHelpIntro: "We bridge the gap between peer-reviewed science and commercial viability — pairing each Fellow with a seasoned operator, relocating you to XEmbassy labs with heavy infrastructure, and backing your breakthrough with $4.5M in grant capital. In 12-18 months you will...",
     features: [
       { title: "Frontier Science Bridge", desc: "Translation layer for breakthroughs requiring heavy deployment infrastructure. We bridge the gap between peer-reviewed science and commercial viability — the most dangerous gap in innovation, where 97% of breakthroughs die.", icon: "Globe" },
       { title: "Institutional Synergy", desc: "Academic rigor paired with the high-velocity execution of the Hansa engine. University partnerships provide the science; the League provides the operational armor. Neither can achieve civilizational outcomes alone.", icon: "Workflow" },
       { title: "IP Protection Armor", desc: "Expert legal protection to ensure breakthroughs benefit the inventors and the League. Our IP team includes former patent examiners and technology transfer specialists who structure filings for maximum commercial leverage while preserving academic publication rights.", icon: "Shield" },
-      { title: "Director Access", desc: "Direct line to League Directors to resolve technical bottlenecks in real-time. Fellows are not routed through support tickets — they have a direct communication channel to senior leadership who can authorize resources, approve equipment purchases, and clear regulatory obstacles within 24 hours.", icon: "Target" }
+      { title: "Director Access", desc: "Direct line to League Directors to resolve technical bottlenecks in real-time. Fellows are not routed through support tickets — they have a direct communication channel to senior leadership who can authorize resources, approve equipment purchases, and clear regulatory obstacles within 24 hours.", icon: "Target" },
+      { title: "Heavy Lab Infrastructure", desc: "XEmbassies equipped with domain-specific infrastructure: wet labs for biotech, clean rooms for semiconductors, machine shops for hardware. This is where the blueprint meets physical reality — the infrastructure that academia cannot provide and most startups cannot afford.", icon: "Activity" },
+      { title: "Operator Pairing", desc: "Each Fellow is paired with a seasoned operator who translates scientific potential into market reality. The researcher provides the science; the operator provides the architecture. Together, they produce a commercialization blueprint that investors can evaluate and the League can deploy against.", icon: "Users" }
     ],
+    unfairAdvantageTitle: "The Quest Unfair Advantage",
+    unfairAdvantageImages: {
+      left: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=800&q=80",
+      right: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80"
+    },
     isForYouIf: [
       "You are a researcher or engineer whose work has civilizational implications.",
       "You want to turn scientific papers into physical prototypes.",
