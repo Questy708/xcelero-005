@@ -95,18 +95,20 @@ export function ProgramDetail() {
   return (
     <div className="bg-white text-[#1B1C1E] min-h-screen selection:bg-[#FF9CDF] selection:text-white pb-0 overflow-x-hidden">
       
-      {/* ── HERO SECTION — Title on top, text below, button separate ── */}
+      {/* ── HERO SECTION — Title on top, text + button inline below ── */}
       <section className="pt-32 pb-16 px-6 lg:px-12 w-full max-w-[1400px] mx-auto">
-        <div className="max-w-3xl mb-12">
+        <div className="mb-12">
           <h1 className="text-5xl md:text-7xl lg:text-[100px] font-display font-medium uppercase leading-[0.9] text-[#1B1C1E] tracking-tighter mb-8">
             {program.title}
           </h1>
-          <p className="text-lg md:text-xl text-[#1B1C1E]/60 max-w-xl leading-relaxed mb-8">
-            {program.desc}
-          </p>
-          <button className="inline-flex items-center justify-center gap-2 bg-[#1B1C1E] text-white px-8 py-4 rounded-full text-sm font-medium hover:bg-black transition-transform hover:scale-105">
-            Start your company <svg width="18" height="15" viewBox="0 0 18 15" fill="none" xmlns="http://www.w3.org/2000/svg" className="ml-1"><path d="M11 1L17 7M17 7L11 13M17 7H0" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-          </button>
+          <div className="flex flex-col md:flex-row items-start md:items-center gap-6 md:gap-8">
+            <p className="text-xl md:text-2xl text-[#1B1C1E]/60 leading-relaxed flex-1 max-w-xl">
+              {program.desc}
+            </p>
+            <button className="inline-flex items-center justify-center gap-2 bg-[#1B1C1E] text-white px-8 py-4 rounded-full text-sm font-medium hover:bg-black transition-transform hover:scale-105 flex-shrink-0">
+              Start your company <svg width="18" height="15" viewBox="0 0 18 15" fill="none" xmlns="http://www.w3.org/2000/svg" className="ml-1"><path d="M11 1L17 7M17 7L11 13M17 7H0" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            </button>
+          </div>
         </div>
         
         <div className="w-full relative overflow-hidden aspect-[2.5/1] bg-gradient-to-r from-[#D7A8F9] via-[#FF9C8E] to-[#FFA07A] flex items-center justify-center">
