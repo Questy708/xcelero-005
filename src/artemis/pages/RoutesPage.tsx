@@ -658,22 +658,32 @@ function LegAccordionPanel({
                 ))}
               </div>
 
-              {/* Static image collage */}
+              {/* Horizontal scrollable image collage */}
               {images.length > 0 && (
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mb-8">
-                  {images.map((img, i) => (
-                    <div
-                      key={i}
-                      className="h-[160px] md:h-[200px] overflow-hidden border border-[#111111]/8"
-                    >
-                      <img
-                        src={img}
-                        alt=""
-                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-                        loading="lazy"
-                      />
-                    </div>
-                  ))}
+                <div className="relative mb-8">
+                  <div
+                    className="flex gap-3 overflow-x-auto pb-2"
+                    style={{
+                      scrollbarWidth: "thin",
+                      scrollbarColor: "#11111115 transparent",
+                    }}
+                  >
+                    {images.map((img, i) => (
+                      <div
+                        key={i}
+                        className="flex-shrink-0 w-[280px] md:w-[320px] h-[200px] md:h-[240px] overflow-hidden rounded-sm border border-[#111111]/8"
+                      >
+                        <img
+                          src={img}
+                          alt=""
+                          className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                          loading="lazy"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  {/* Right gradient fade to indicate more images */}
+                  <div className="pointer-events-none absolute top-0 right-0 h-full w-12 bg-gradient-to-l from-white to-transparent" />
                 </div>
               )}
 

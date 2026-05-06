@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useMemo } from "react";
 import { motion, useInView } from "framer-motion";
 import { Link } from "@/artemis/router";
 import {
@@ -13,6 +13,7 @@ import {
   MapPin,
 } from "lucide-react";
 import { ReviewSection } from "@/artemis/components/ReviewSection";
+import { routeLegs } from "@/artemis/data/routes";
 
 /* ── Data ── */
 
@@ -104,24 +105,60 @@ const pillars = [
   },
 ];
 
-/* Hub cities for the dotted map */
-const mapHubs = [
-  { name: "Lagos", lat: 6.52, lng: 3.38 },
-  { name: "Nairobi", lat: -1.29, lng: 36.82 },
-  { name: "Cape Town", lat: -33.93, lng: 18.42 },
-  { name: "Cairo", lat: 30.04, lng: 31.24 },
-  { name: "Kigali", lat: -1.94, lng: 30.06 },
-  { name: "Accra", lat: 5.56, lng: -0.19 },
-  { name: "Kinshasa", lat: -4.44, lng: 15.27 },
-  { name: "Addis Ababa", lat: 9.02, lng: 38.75 },
-  { name: "Casablanca", lat: 33.57, lng: -7.59 },
-  { name: "Johannesburg", lat: -26.2, lng: 28.05 },
-  { name: "Dubai", lat: 25.2, lng: 55.27 },
-  { name: "London", lat: 51.51, lng: -0.13 },
-  { name: "São Paulo", lat: -23.55, lng: -46.63 },
-  { name: "Mumbai", lat: 19.08, lng: 72.88 },
-  { name: "Singapore", lat: 1.35, lng: 103.82 },
-  { name: "New York", lat: 40.71, lng: -74.01 },
+/* ── Map Location Data — Calibrated x/y positions against the Newlab map image ── */
+
+type LabelPos = "left" | "right";
+
+interface MapLocation {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  labelPos: LabelPos;
+  legId: string;
+  legNumber: number;
+  legColor: string;
+  description: string;
+  countries: string[];
+}
+
+const MAP_LOCATIONS: MapLocation[] = [
+  // Leg 1 — Gulf of Guinea Arc
+  { id: "lagos", name: "LAGOS", x: 48.3, y: 55.7, labelPos: "right", legId: "gulf-of-guinea", legNumber: 1, legColor: "#FF4D00", description: "Africa's commercial nerve center — 20M people, limitless velocity", countries: ["Nigeria", "Ghana", "Côte d'Ivoire", "Senegal", "Cameroon"] },
+  { id: "accra", name: "ACCRA", x: 47.3, y: 56.3, labelPos: "right", legId: "gulf-of-guinea", legNumber: 1, legColor: "#FF4D00", description: "Stable gateway for West African fintech and creative industries", countries: ["Nigeria", "Ghana", "Côte d'Ivoire", "Senegal", "Cameroon"] },
+  { id: "abidjan", name: "ABIDJAN", x: 46.3, y: 56.5, labelPos: "left", legId: "gulf-of-guinea", legNumber: 1, legColor: "#FF4D00", description: "Francophone hub — financial services and cocoa logistics", countries: ["Nigeria", "Ghana", "Côte d'Ivoire", "Senegal", "Cameroon"] },
+  { id: "dakar", name: "DAKAR", x: 42.7, y: 50.5, labelPos: "left", legId: "gulf-of-guinea", legNumber: 1, legColor: "#FF4D00", description: "Westernmost point — maritime gateway and digital arts capital", countries: ["Nigeria", "Ghana", "Côte d'Ivoire", "Senegal", "Cameroon"] },
+  { id: "douala", name: "DOUALA", x: 50.0, y: 57.3, labelPos: "right", legId: "gulf-of-guinea", legNumber: 1, legColor: "#FF4D00", description: "Central African port entry — bilingual trade corridor", countries: ["Nigeria", "Ghana", "Côte d'Ivoire", "Senegal", "Cameroon"] },
+  // Leg 2 — Sahel Band
+  { id: "bamako", name: "BAMAKO", x: 45.2, y: 51.8, labelPos: "left", legId: "sahel-band", legNumber: 2, legColor: "#E85D26", description: "Sahel's administrative anchor — music and gold", countries: ["Mali", "Burkina Faso", "Niger", "Chad", "Sudan"] },
+  { id: "ouagadougou", name: "OUAGADOUGOU", x: 47.0, y: 52.0, labelPos: "right", legId: "sahel-band", legNumber: 2, legColor: "#E85D26", description: "Burkinabé cultural capital — artisan commerce and resistance", countries: ["Mali", "Burkina Faso", "Niger", "Chad", "Sudan"] },
+  { id: "niamey", name: "NIAMEY", x: 48.0, y: 51.3, labelPos: "right", legId: "sahel-band", legNumber: 2, legColor: "#E85D26", description: "Niger River gateway — uranium and pastoral trade", countries: ["Mali", "Burkina Faso", "Niger", "Chad", "Sudan"] },
+  { id: "ndjamena", name: "N'DJAMENA", x: 51.4, y: 52.2, labelPos: "right", legId: "sahel-band", legNumber: 2, legColor: "#E85D26", description: "Chad's crossroads — humanitarian logistics hub", countries: ["Mali", "Burkina Faso", "Niger", "Chad", "Sudan"] },
+  { id: "timbuktu", name: "TIMBUKTU", x: 46.6, y: 49.2, labelPos: "left", legId: "sahel-band", legNumber: 2, legColor: "#E85D26", description: "The legendary city of knowledge — manuscripts and memory", countries: ["Mali", "Burkina Faso", "Niger", "Chad", "Sudan"] },
+  // Leg 3 — East African Corridor
+  { id: "nairobi", name: "NAIROBI", x: 57.3, y: 60.7, labelPos: "right", legId: "east-african", legNumber: 3, legColor: "#CC6B33", description: "East Africa's tech capital — M-Pesa, iHub, Silicon Savannah", countries: ["Kenya", "Tanzania", "Uganda", "Rwanda", "Burundi", "Eastern DRC"] },
+  { id: "kigali", name: "KIGALI", x: 55.5, y: 61.0, labelPos: "left", legId: "east-african", legNumber: 3, legColor: "#CC6B33", description: "The clean protocol — governance innovation and ease-of-doing-business", countries: ["Kenya", "Tanzania", "Uganda", "Rwanda", "Burundi", "Eastern DRC"] },
+  { id: "dar-es-salaam", name: "DAR ES SALAAM", x: 58.0, y: 64.2, labelPos: "right", legId: "east-african", legNumber: 3, legColor: "#CC6B33", description: "Indian Ocean port — freight gateway to the interior", countries: ["Kenya", "Tanzania", "Uganda", "Rwanda", "Burundi", "Eastern DRC"] },
+  { id: "kampala", name: "KAMPALA", x: 56.2, y: 59.6, labelPos: "left", legId: "east-african", legNumber: 3, legColor: "#CC6B33", description: "Lake Victoria hub — mobile money and agricultural trade", countries: ["Kenya", "Tanzania", "Uganda", "Rwanda", "Burundi", "Eastern DRC"] },
+  { id: "mombasa", name: "MOMBASA", x: 58.1, y: 62.4, labelPos: "right", legId: "east-african", legNumber: 3, legColor: "#CC6B33", description: "Ancient port city — the Northern Corridor's maritime terminus", countries: ["Kenya", "Tanzania", "Uganda", "Rwanda", "Burundi", "Eastern DRC"] },
+  // Leg 4 — Central African Heartland
+  { id: "kinshasa", name: "KINSHASA", x: 51.5, y: 62.6, labelPos: "left", legId: "central-african", legNumber: 4, legColor: "#B37840", description: "17 million people — the largest francophone city on Earth", countries: ["DRC", "Cameroon", "Gabon", "Congo", "CAR"] },
+  { id: "lubumbashi", name: "LUBUMBASHI", x: 54.8, y: 67.3, labelPos: "right", legId: "central-african", legNumber: 4, legColor: "#B37840", description: "Copperbelt capital — mineral processing and export", countries: ["DRC", "Cameroon", "Gabon", "Congo", "CAR"] },
+  { id: "douala-cam", name: "DOUALA", x: 50.0, y: 57.3, labelPos: "left", legId: "central-african", legNumber: 4, legColor: "#B37840", description: "Atlantic port — the River Stack's maritime gateway", countries: ["DRC", "Cameroon", "Gabon", "Congo", "CAR"] },
+  { id: "brazzaville", name: "BRAZZAVILLE", x: 51.6, y: 62.6, labelPos: "right", legId: "central-african", legNumber: 4, legColor: "#B37840", description: "Pool Malebo — twin city to Kinshasa across the river", countries: ["DRC", "Cameroon", "Gabon", "Congo", "CAR"] },
+  { id: "yaounde", name: "YAOUNDÉ", x: 50.5, y: 57.4, labelPos: "right", legId: "central-african", legNumber: 4, legColor: "#B37840", description: "Cameroon's administrative capital — bilingual bridge", countries: ["DRC", "Cameroon", "Gabon", "Congo", "CAR"] },
+  // Leg 5 — Southern Arc
+  { id: "harare", name: "HARARE", x: 55.7, y: 71.1, labelPos: "right", legId: "southern-arc", legNumber: 5, legColor: "#99854D", description: "Zimbabwe's capital — agricultural trade and tech emergence", countries: ["Zimbabwe", "Zambia", "Angola", "Lesotho", "Eswatini", "Malawi"] },
+  { id: "lusaka", name: "LUSAKA", x: 55.0, y: 69.6, labelPos: "left", legId: "southern-arc", legNumber: 5, legColor: "#99854D", description: "Zambia's commercial center — Copperbelt logistics hub", countries: ["Zimbabwe", "Zambia", "Angola", "Lesotho", "Eswatini", "Malawi"] },
+  { id: "luanda", name: "LUANDA", x: 50.9, y: 65.4, labelPos: "left", legId: "southern-arc", legNumber: 5, legColor: "#99854D", description: "Angola's oil capital — Portuguese-speaking gateway", countries: ["Zimbabwe", "Zambia", "Angola", "Lesotho", "Eswatini", "Malawi"] },
+  { id: "livingstone", name: "LIVINGSTONE", x: 54.4, y: 71.1, labelPos: "left", legId: "southern-arc", legNumber: 5, legColor: "#99854D", description: "Victoria Falls — tourism and energy infrastructure", countries: ["Zimbabwe", "Zambia", "Angola", "Lesotho", "Eswatini", "Malawi"] },
+  { id: "bulawayo", name: "BULAWAYO", x: 55.1, y: 72.7, labelPos: "right", legId: "southern-arc", legNumber: 5, legColor: "#99854D", description: "Zimbabwe's second city — rail heritage and industrial base", countries: ["Zimbabwe", "Zambia", "Angola", "Lesotho", "Eswatini", "Malawi"] },
+  // Leg 6 — North Africa & Global Gateways
+  { id: "cairo", name: "CAIRO", x: 55.8, y: 40.8, labelPos: "right", legId: "north-africa-global", legNumber: 6, legColor: "#FF6B2B", description: "20 million people — Africa's largest city and energy corridor", countries: ["Egypt", "Morocco", "Algeria", "Tunisia", "+ 19 global jurisdictions"] },
+  { id: "casablanca", name: "CASABLANCA", x: 45.3, y: 38.5, labelPos: "left", legId: "north-africa-global", legNumber: 6, legColor: "#FF6B2B", description: "Morocco's economic engine — maritime and financial gateway", countries: ["Egypt", "Morocco", "Algeria", "Tunisia", "+ 19 global jurisdictions"] },
+  { id: "tunis", name: "TUNIS", x: 50.1, y: 36.5, labelPos: "right", legId: "north-africa-global", legNumber: 6, legColor: "#FF6B2B", description: "Carthage's heir — Mediterranean trade and digital governance", countries: ["Egypt", "Morocco", "Algeria", "Tunisia", "+ 19 global jurisdictions"] },
+  { id: "dubai", name: "DUBAI", x: 62.3, y: 43.9, labelPos: "right", legId: "north-africa-global", legNumber: 6, legColor: "#FF6B2B", description: "Global capital hub — diaspora investment and logistics", countries: ["Egypt", "Morocco", "Algeria", "Tunisia", "+ 19 global jurisdictions"] },
+  { id: "london", name: "LONDON", x: 47.4, y: 27.2, labelPos: "right", legId: "north-africa-global", legNumber: 6, legColor: "#FF6B2B", description: "Financial gateway — capital markets and regulatory bridge", countries: ["Egypt", "Morocco", "Algeria", "Tunisia", "+ 19 global jurisdictions"] },
 ];
 
 const routeRegions = [
@@ -460,11 +497,12 @@ function PillarBlock({
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   LOCATIONS SECTION — Dotted world map with city labels (NEWLAB style)
+   LOCATIONS SECTION — Blueprint map with city labels and leg filter
    ══════════════════════════════════════════════════════════════════════════ */
 function LocationsSection() {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-80px" });
+  const [activeLeg, setActiveLeg] = useState<string | null>(null);
 
   return (
     <section
@@ -487,15 +525,26 @@ function LocationsSection() {
           </p>
         </motion.div>
 
-        {/* Dotted World Map */}
+        {/* Route Map Preview */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
           className="relative w-full mb-16 md:mb-24"
         >
-          <DottedWorldMap />
+          <RouteMapPreview activeLeg={activeLeg} setActiveLeg={setActiveLeg} />
         </motion.div>
+
+        {/* Explore the Full Route link */}
+        <div className="text-center mb-16 md:mb-24">
+          <Link
+            to="/routes"
+            className="inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.12em] text-[#FF4D00] hover:text-[#111111] transition-colors group"
+          >
+            Explore the Full Route
+            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+          </Link>
+        </div>
 
         {/* Accordion list of route regions */}
         <div className="max-w-4xl mx-auto">
@@ -508,113 +557,107 @@ function LocationsSection() {
   );
 }
 
-/* ── Dotted World Map — Real map image with dot overlay ── */
-function DottedWorldMap() {
-  const [hoveredHub, setHoveredHub] = useState<string | null>(null);
+/* ── Route Map Preview — Blueprint-style: static world map image + positioned pin markers ── */
+function RouteMapPreview({
+  activeLeg,
+  setActiveLeg,
+}: {
+  activeLeg: string | null;
+  setActiveLeg: (id: string | null) => void;
+}) {
+  const isAnyActive = activeLeg !== null;
 
-  // Convert lat/lng to percentage positions (Equirectangular)
-  const toPercent = (lat: number, lng: number) => {
-    const left = ((lng + 180) / 360) * 100;
-    const top = ((90 - lat) / 180) * 100;
-    return { left, top };
-  };
+  const visibleLocations = useMemo(
+    () => (isAnyActive ? MAP_LOCATIONS.filter((l) => l.legId === activeLeg) : MAP_LOCATIONS),
+    [isAnyActive, activeLeg]
+  );
 
   return (
-    <div className="relative w-full" style={{ aspectRatio: "2/1" }}>
-      {/* Subtle background dot grid (full area) */}
-      <div
-        className="absolute inset-0"
-        style={{
-          backgroundImage: "radial-gradient(circle, #111111 0.5px, transparent 0.5px)",
-          backgroundSize: "10px 10px",
-          opacity: 0.06,
-        }}
-      />
-
-      {/* World map — land masses shown as dots via the image */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div
-          className="relative w-full h-full"
-          style={{
-            backgroundImage: "url(/world-map.png)",
-            backgroundSize: "contain",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-            filter: "grayscale(100%) brightness(0) contrast(1.5)",
-            opacity: 0.14,
-          }}
-        />
-      </div>
-
-      {/* Dot pattern overlay masked by the world map shape */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        <svg
-          className="w-full h-full"
-          viewBox="0 0 1000 500"
-          preserveAspectRatio="xMidYMid meet"
+    <div className="w-full relative">
+      {/* Leg filter buttons */}
+      <div className="mb-6 flex flex-wrap gap-2">
+        <button
+          onClick={() => setActiveLeg(null)}
+          className={`px-3 py-1.5 text-[11px] font-mono font-bold tracking-widest uppercase border transition-colors ${
+            activeLeg === null
+              ? "bg-[#111111] text-white border-[#111111]"
+              : "bg-white text-[#111111]/50 border-[#111111]/15 hover:border-[#111111]/30"
+          }`}
         >
-          <defs>
-            <pattern id="mapDots" x="0" y="0" width="8" height="8" patternUnits="userSpaceOnUse">
-              <circle cx="4" cy="4" r="1" fill="#111111" opacity="0.2" />
-            </pattern>
-            {/* Use the world map image as a mask */}
-            <mask id="landMask">
-              <image
-                href="/world-map.png"
-                x="0"
-                y="0"
-                width="1000"
-                height="500"
-                preserveAspectRatio="xMidYMid meet"
-              />
-            </mask>
-          </defs>
-          {/* Dots only appear where the land mask is */}
-          <rect x="0" y="0" width="1000" height="500" fill="url(#mapDots)" mask="url(#landMask)" />
-        </svg>
+          All Legs
+        </button>
+        {routeLegs.map((leg) => (
+          <button
+            key={leg.id}
+            onClick={() => setActiveLeg(activeLeg === leg.id ? null : leg.id)}
+            className={`px-3 py-1.5 text-[11px] font-mono font-bold tracking-widest uppercase border transition-colors ${
+              activeLeg === leg.id
+                ? "text-white border-transparent"
+                : "bg-white text-[#111111]/50 border-[#111111]/15 hover:border-[#111111]/30"
+            }`}
+            style={activeLeg === leg.id ? { backgroundColor: leg.color, borderColor: leg.color } : {}}
+          >
+            {leg.legNumber}. {leg.name.split(" ")[0]}
+          </button>
+        ))}
       </div>
 
-      {/* Hub markers positioned absolutely */}
-      {mapHubs.map((hub) => {
-        const pos = toPercent(hub.lat, hub.lng);
-        const isHovered = hoveredHub === hub.name;
-        return (
+      {/* Map container */}
+      <div className="relative w-full overflow-hidden bg-white">
+        {/* World map image — Newlab topographic map */}
+        <img
+          alt="World Map showing xCelero Routes"
+          className="w-full h-auto pointer-events-none select-none opacity-80"
+          src="/routes/newlab-map.avif"
+        />
+
+        {/* Pin markers with always-visible labels */}
+        {visibleLocations.map((loc, index) => (
           <div
-            key={hub.name}
-            className="absolute cursor-pointer group"
-            style={{
-              left: `${pos.left}%`,
-              top: `${pos.top}%`,
-              transform: "translate(-50%, -50%)",
-            }}
-            onMouseEnter={() => setHoveredHub(hub.name)}
-            onMouseLeave={() => setHoveredHub(null)}
+            key={loc.id}
+            className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center z-10"
+            style={{ left: `${loc.x}%`, top: `${loc.y}%` }}
           >
-            {/* Blue dot marker */}
-            <div
-              className={`rounded-full transition-all duration-300 ${
-                isHovered ? "w-3.5 h-3.5 bg-[#FF4D00]" : "w-2.5 h-2.5 bg-[#2563EB]"
-              }`}
-              style={{ boxShadow: isHovered ? "0 0 10px rgba(255,77,0,0.6)" : "0 0 6px rgba(37,99,235,0.4)" }}
-            />
-            {/* Pulse ring */}
-            <div
-              className={`absolute inset-0 rounded-full animate-ping opacity-25 ${
-                isHovered ? "bg-[#FF4D00]" : "bg-[#2563EB]"
-              }`}
-              style={{ animationDuration: "2s" }}
-            />
-            {/* City label — black rectangle with white text */}
-            <div
-              className={`absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 whitespace-nowrap text-[9px] md:text-[11px] font-mono font-bold tracking-wider uppercase text-white transition-colors duration-300 ${
-                isHovered ? "bg-[#FF4D00]" : "bg-[#111111]"
-              }`}
+            <motion.div
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: "spring", stiffness: 350, damping: 25, delay: index * 0.05 }}
+              className="relative flex items-center justify-center"
             >
-              {hub.name}
-            </div>
+              {/* Colored marker dot */}
+              <div
+                className="relative w-3.5 h-3.5 md:w-4 md:h-4 rounded-full shrink-0"
+                style={{ backgroundColor: loc.legColor }}
+              />
+
+              {/* Always-visible label */}
+              <div
+                className={`absolute bg-[#111111] text-white font-mono text-[8px] md:text-[10px] font-bold tracking-[0.15em] px-2 py-1 md:px-3 md:py-1.5 whitespace-nowrap top-1/2 -translate-y-1/2 pointer-events-none shadow-sm ${
+                  loc.labelPos === "left" ? "right-full mr-2 md:mr-3" : "left-full ml-2 md:ml-3"
+                }`}
+              >
+                {loc.name}
+              </div>
+            </motion.div>
           </div>
-        );
-      })}
+        ))}
+      </div>
+
+      {/* Legend */}
+      <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-[10px] font-mono text-[#111111]/40">
+        {routeLegs.map((leg) => (
+          <button
+            key={leg.id}
+            onClick={() => setActiveLeg(activeLeg === leg.id ? null : leg.id)}
+            className="flex items-center gap-2 hover:text-[#111111]/70 transition-colors"
+          >
+            <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: leg.color }} />
+            <span>
+              Leg {leg.legNumber}: {leg.name}
+            </span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

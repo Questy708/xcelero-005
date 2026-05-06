@@ -639,10 +639,42 @@ export const fullRoutePricing = {
 /* ── Arc Image Paths ── */
 
 export const arcImages: Record<string, string[]> = {
-  "gulf-of-guinea": ["/routes/gulf-of-guinea-1.png"],
-  "sahel-band": ["/routes/sahel-1.png"],
-  "east-african": ["/routes/east-african-1.png"],
-  "central-african": ["/routes/central-african-1.png"],
-  "southern-arc": ["/routes/southern-arc-1.png"],
-  "north-africa-global": ["/routes/north-africa-1.png"],
+  "gulf-of-guinea": [
+    "/routes/gulf-of-guinea-1.png",
+    "/routes/gulf-of-guinea-2.png",
+    "/routes/gulf-of-guinea-3.png",
+    "/routes/gulf-of-guinea-4.png",
+  ],
+  "sahel-band": [
+    "/routes/sahel-1.png",
+    "/routes/sahel-2.png",
+    "/routes/sahel-3.png",
+    "/routes/sahel-4.png",
+  ],
+  "east-african": [
+    "/routes/east-african-1.png",
+    "/routes/east-african-2.png",
+    "/routes/east-african-3.png",
+    "/routes/east-african-4.png",
+    "/routes/east-african-5.png",
+  ],
+  "central-african": [
+    "/routes/central-african-1.png",
+    "/routes/central-african-2.png",
+    "/routes/central-african-3.png",
+    "/routes/central-african-4.png",
+  ],
+  "southern-arc": [
+    "/routes/southern-arc-1.png",
+    "/routes/southern-arc-2.png",
+    "/routes/southern-arc-3.png",
+    "/routes/southern-arc-4.png",
+  ],
+  "north-africa-global": [
+    "/routes/north-africa-1.png",
+    "/routes/north-africa-2.png",
+    "/routes/north-africa-3.png",
+    "/routes/north-africa-4.png",
+    "/routes/north-africa-5.png",
+  ],
 };

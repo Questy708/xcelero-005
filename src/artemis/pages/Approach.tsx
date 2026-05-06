@@ -85,7 +85,7 @@ export function Approach() {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   HERO — Light bg, 7+5 grid (NEWLAB style, matching Programs)
+   HERO — Full-width cinematic hero (Deep Dive editorial style)
    ══════════════════════════════════════════════════════════════════════════ */
 function HeroSection() {
   const ref = useRef<HTMLDivElement>(null);
@@ -94,49 +94,59 @@ function HeroSection() {
   return (
     <section
       ref={ref}
-      className="bg-[#FAFAFA] py-16 md:py-24 px-6 md:px-12 lg:px-20 border-b border-[#111111]/10"
+      className="bg-[#111111] py-20 md:py-28 lg:py-36 px-6 md:px-12 lg:px-20"
     >
-      <div className="w-full max-w-[1400px] mx-auto grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-        {/* Left: label + heading + para */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
+      <div className="w-full max-w-[1400px] mx-auto text-center">
+        {/* Orange label */}
+        <motion.span
+          initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="lg:col-span-7"
+          transition={{ duration: 0.6, ease: "easeOut" }}
+          className="text-[10px] font-mono font-bold tracking-widest uppercase text-[#FF4D00] mb-8 block"
         >
-          <span className="text-[10px] font-mono font-bold tracking-widest uppercase text-[#FF4D00] mb-6 block">
-            Our Approach
-          </span>
+          Our Approach
+        </motion.span>
 
-          <h1 className="text-[36px] sm:text-[48px] md:text-[64px] lg:text-[80px] font-display font-medium tracking-[-0.03em] leading-[0.9] mb-6">
-            You&apos;re not for everyone.
-            <br />
-            <span className="text-[#111111]/40">Neither are we.</span>
-          </h1>
-
-          <p className="text-[16px] md:text-[18px] leading-[1.7] text-[#111111]/60 font-medium max-w-lg">
-            We back founders who go unreasonably deep to get their beginnings right.
-          </p>
-        </motion.div>
-
-        {/* Right: metric cards */}
-        <motion.div
+        {/* Large white heading */}
+        <motion.h1
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.15, ease: "easeOut" }}
-          className="lg:col-span-5 flex flex-col"
+          transition={{ duration: 0.8, delay: 0.1, ease: "easeOut" }}
+          className="text-[36px] sm:text-[48px] md:text-[64px] lg:text-[88px] font-display font-medium tracking-[-0.03em] leading-[0.9] mb-8 text-white"
+        >
+          You&apos;re not for everyone.
+          <br />
+          <span className="text-white/30">Neither are we.</span>
+        </motion.h1>
+
+        {/* Paragraph */}
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, delay: 0.25, ease: "easeOut" }}
+          className="text-[16px] md:text-[18px] leading-[1.7] text-white/60 font-medium max-w-xl mx-auto mb-16 md:mb-20"
+        >
+          We back founders who go unreasonably deep to get their beginnings right.
+        </motion.p>
+
+        {/* Stats ticker strip */}
+        <motion.div
+          initial={{ opacity: 0, y: 25 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
+          className="flex flex-col sm:flex-row items-center justify-center gap-0 sm:divide-x sm:divide-white/10"
         >
           {heroMetrics.map((metric, i) => (
             <div
               key={i}
-              className={`py-6 ${
-                i > 0 ? "border-t border-[#111111]/10" : ""
+              className={`py-6 sm:py-0 sm:px-10 md:px-16 first:pl-0 last:pr-0 text-center ${
+                i > 0 ? "sm:border-l sm:border-white/10" : ""
               }`}
             >
-              <div className="text-[40px] sm:text-[48px] md:text-[56px] font-display font-medium tracking-[-0.03em] leading-[1] mb-2">
+              <div className="text-[36px] sm:text-[44px] md:text-[56px] font-display font-medium tracking-[-0.03em] leading-[1] mb-2 text-white">
                 {metric.value}
               </div>
-              <div className="text-[13px] md:text-[15px] text-[#111111]/50 font-medium leading-[1.5]">
+              <div className="text-[12px] md:text-[14px] text-white/40 font-medium leading-[1.5] uppercase tracking-wider">
                 {metric.label}
               </div>
             </div>
@@ -148,7 +158,7 @@ function HeroSection() {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   WHO WE BACK — Centered intro, full-width expandable trait rows
+   WHO WE BACK — Numbered card stack (Deep Dive editorial style)
    ══════════════════════════════════════════════════════════════════════════ */
 function WhoWeBackSection() {
   const ref = useRef<HTMLDivElement>(null);
@@ -178,10 +188,10 @@ function WhoWeBackSection() {
           </p>
         </motion.div>
 
-        {/* Trait rows — full-width, numbered, expandable */}
-        <div className="max-w-5xl mx-auto">
+        {/* Numbered card stack */}
+        <div className="max-w-4xl mx-auto flex flex-col gap-6">
           {traits.map((trait, i) => (
-            <TraitRow key={i} trait={trait} index={i} />
+            <TraitCard key={i} trait={trait} index={i} />
           ))}
         </div>
       </div>
@@ -189,64 +199,50 @@ function WhoWeBackSection() {
   );
 }
 
-function TraitRow({ trait, index }: { trait: typeof traits[number]; index: number }) {
-  const [isOpen, setIsOpen] = useState(index === 0);
+function TraitCard({ trait, index }: { trait: typeof traits[number]; index: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-50px" });
 
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 25 }}
       animate={isInView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.6, delay: index * 0.12, ease: "easeOut" }}
-      className="border-t border-[#111111]/10"
+      className="group relative border border-[#111111]/10 p-8 md:p-10 lg:p-12 hover:border-[#111111]/30 hover:bg-[#111111]/[0.02] transition-all duration-300"
     >
-      <button
-        suppressHydrationWarning
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-full py-8 md:py-10 flex items-start justify-between text-left group gap-6"
-      >
-        <div className="flex items-start gap-6 md:gap-10">
-          <span className="text-[10px] font-mono font-bold tracking-[0.2em] text-[#111111]/30 mt-2 shrink-0">
-            0{index + 1}
-          </span>
-          <h3 className="text-[24px] md:text-[32px] lg:text-[40px] font-display font-medium tracking-tight leading-[1.1] group-hover:text-[#FF4D00] transition-colors">
-            {trait.title}
-          </h3>
+      {/* Orange accent line at top */}
+      <div className="absolute top-0 left-8 md:left-10 lg:left-12 w-12 h-[2px] bg-[#FF4D00]" />
+
+      {/* Watermark number */}
+      <span className="absolute top-4 md:top-6 right-6 md:right-10 text-[80px] md:text-[120px] lg:text-[150px] font-display font-medium leading-none text-[#111111]/[0.04] select-none pointer-events-none">
+        0{index + 1}
+      </span>
+
+      {/* Title */}
+      <h3 className="text-[22px] md:text-[28px] lg:text-[34px] font-display font-medium tracking-tight leading-[1.15] mb-5 relative z-10 group-hover:text-[#FF4D00] transition-colors duration-300">
+        {trait.title}
+      </h3>
+
+      {/* Description — always visible */}
+      <p className="text-[16px] md:text-[18px] text-[#111111]/55 font-medium leading-[1.7] max-w-2xl relative z-10">
+        {trait.desc}
+      </p>
+
+      {/* Decorative mark on last card */}
+      {index === traits.length - 1 && (
+        <div className="mt-8 text-[#FF4D00] relative z-10">
+          <svg width="26" height="53" viewBox="0 0 26 53" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3.02421 0.5L0 14.1035H8.64923V52.5H26V0.5H3.02421Z" fill="currentColor"></path>
+          </svg>
         </div>
-        <span
-          className={`shrink-0 w-8 h-8 rounded-full border border-[#111111]/10 flex items-center justify-center transition-all mt-2 ${
-            isOpen ? "bg-[#FF4D00] text-white border-[#FF4D00]" : "group-hover:border-[#FF4D00] group-hover:text-[#FF4D00]"
-          }`}
-        >
-          {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-        </span>
-      </button>
-      <div
-        className={`overflow-hidden transition-all duration-300 ease-in-out ${
-          isOpen ? "max-h-[400px] opacity-100" : "max-h-0 opacity-0"
-        }`}
-      >
-        <div className="pb-8 md:pb-10 pl-[52px] md:pl-[72px]">
-          <p className="text-[17px] md:text-[19px] text-[#111111]/60 font-medium leading-[1.7] max-w-2xl">
-            {trait.desc}
-          </p>
-          {index === traits.length - 1 && (
-            <div className="mt-8 text-[#FF4D00]">
-              <svg width="26" height="53" viewBox="0 0 26 53" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M3.02421 0.5L0 14.1035H8.64923V52.5H26V0.5H3.02421Z" fill="currentColor"></path>
-              </svg>
-            </div>
-          )}
-        </div>
-      </div>
+      )}
     </motion.div>
   );
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   HOW WE WORK — Centered 3-step process grid
+   HOW WE WORK — Vertical timeline (Deep Dive editorial style)
    ══════════════════════════════════════════════════════════════════════════ */
 function HowWeWorkSection() {
   const ref = useRef<HTMLDivElement>(null);
@@ -276,11 +272,14 @@ function HowWeWorkSection() {
           </p>
         </motion.div>
 
-        {/* 3-step grid */}
-        <div className="max-w-6xl mx-auto">
-          <div className="grid md:grid-cols-3 gap-0">
+        {/* Vertical timeline */}
+        <div className="max-w-3xl mx-auto">
+          <div className="relative">
+            {/* The vertical line */}
+            <div className="absolute left-[15px] md:left-[19px] top-0 bottom-0 w-[2px] bg-[#111111]/10" />
+
             {howWeWork.map((step, i) => (
-              <HowWeWorkCard key={i} step={step} index={i} />
+              <TimelineStep key={i} step={step} index={i} isLast={i === howWeWork.length - 1} />
             ))}
           </div>
         </div>
@@ -304,27 +303,44 @@ function HowWeWorkSection() {
   );
 }
 
-function HowWeWorkCard({ step, index }: { step: typeof howWeWork[number]; index: number }) {
+function TimelineStep({
+  step,
+  index,
+  isLast,
+}: {
+  step: typeof howWeWork[number];
+  index: number;
+  isLast: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-50px" });
 
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 30 }}
-      animate={isInView ? { opacity: 1, y: 0 } : {}}
+      initial={{ opacity: 0, x: -20 }}
+      animate={isInView ? { opacity: 1, x: 0 } : {}}
       transition={{ duration: 0.7, delay: index * 0.15, ease: "easeOut" }}
-      className={`border-t border-[#111111]/10 pt-10 pb-10 ${index > 0 ? "md:border-l md:pl-8" : ""}`}
+      className={`relative flex items-start gap-6 md:gap-8 ${!isLast ? "pb-12 md:pb-16" : "pb-0"}`}
     >
-      <div className="text-[10px] font-mono font-bold tracking-[0.2em] text-[#FF4D00] mb-6">
-        STEP {step.step}
+      {/* Timeline node */}
+      <div className="relative z-10 shrink-0">
+        <div className="w-[32px] md:w-[40px] h-[32px] md:h-[40px] rounded-full bg-[#FF4D00] flex items-center justify-center">
+          <span className="text-[11px] md:text-[13px] font-mono font-bold text-white leading-none">
+            {step.step}
+          </span>
+        </div>
       </div>
-      <h3 className="text-[24px] md:text-[28px] font-display font-medium tracking-tight leading-[1.15] mb-6">
-        {step.title}
-      </h3>
-      <p className="text-[15px] md:text-[16px] text-[#111111]/55 font-medium leading-[1.7]">
-        {step.desc}
-      </p>
+
+      {/* Content */}
+      <div className="pt-1 md:pt-2">
+        <h3 className="text-[22px] md:text-[28px] lg:text-[32px] font-display font-medium tracking-tight leading-[1.15] mb-4">
+          {step.title}
+        </h3>
+        <p className="text-[15px] md:text-[17px] text-[#111111]/55 font-medium leading-[1.7] max-w-lg">
+          {step.desc}
+        </p>
+      </div>
     </motion.div>
   );
 }

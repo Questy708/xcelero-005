@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { Link } from "@/artemis/router";
 import {
@@ -11,6 +11,7 @@ import {
   Coins,
   Handshake,
   UserPlus,
+  CheckCircle,
 } from "lucide-react";
 
 /* ── Data ── */
@@ -91,6 +92,7 @@ export function JoinPage() {
       <HeroSection />
       <PathwaysSection />
       <ProcessSection />
+      <ApplicationFormSection />
       <CTASection />
     </div>
   );
@@ -411,6 +413,616 @@ function ProcessCard({
         {step.desc}
       </p>
     </motion.div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   APPLICATION FORM — Newlab-style tabbed form
+   ══════════════════════════════════════════════════════════════════════════ */
+
+const locationOptions = [
+  "Lagos",
+  "Nairobi",
+  "Cairo",
+  "Kigali",
+  "Cape Town",
+  "Kinshasa",
+  "Casablanca",
+  "Dubai",
+  "London",
+  "Unsure / Remote",
+];
+
+const roleOptions = [
+  "CEO / Co-CEO",
+  "CTO / Co-CTO",
+  "COO",
+  "CSO",
+  "Other C-Suite",
+  "Founder in Residence",
+  "Technical Lead",
+];
+
+const referralOptions = [
+  "LinkedIn",
+  "X (Twitter)",
+  "Referral",
+  "Conference / Event",
+  "Web Search",
+  "Media / Press",
+  "Other",
+];
+
+const partnerTypeOptions = [
+  "Institutional Investor",
+  "Angel Investor",
+  "Corporate Partner",
+  "Government Partner",
+  "Academic Partner",
+  "Other",
+];
+
+function ApplicationFormSection() {
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once: true, margin: "-80px" });
+  const [activeTab, setActiveTab] = useState<"founder" | "partner">("founder");
+  const [submitted, setSubmitted] = useState(false);
+
+  /* ── Founder form state ── */
+  const [fData, setFData] = useState({
+    firstName: "",
+    lastName: "",
+    linkedin: "",
+    company: "",
+    website: "",
+    email: "",
+    location: "",
+    pitchDeck: "",
+    role: "",
+    whyJoin: "",
+    referral: "",
+  });
+
+  /* ── Partner form state ── */
+  const [pData, setPData] = useState({
+    fullName: "",
+    organization: "",
+    email: "",
+    linkedin: "",
+    type: "",
+    referral: "",
+    anythingElse: "",
+  });
+
+  const fUpdate = (field: string, value: string) =>
+    setFData((p) => ({ ...p, [field]: value }));
+  const pUpdate = (field: string, value: string) =>
+    setPData((p) => ({ ...p, [field]: value }));
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitted(true);
+  };
+
+  if (submitted) {
+    return (
+      <section className="py-16 md:py-24 px-6 md:px-12 lg:px-20 bg-[#FAFAFA] border-t border-b border-[#111111]/10">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+          className="max-w-2xl mx-auto text-center py-16"
+        >
+          <CheckCircle className="w-16 h-16 text-[#FF4D00] mx-auto mb-6" />
+          <h3 className="text-[28px] md:text-[36px] font-display font-medium tracking-tight mb-4">
+            Application Received
+          </h3>
+          <p className="text-[15px] md:text-[17px] text-[#111111]/60 font-medium leading-[1.7] max-w-md mx-auto mb-8">
+            Thank you for your interest in xCelero Labs. Our team will review
+            your submission and reach out within 5–7 business days.
+          </p>
+          <button
+            onClick={() => {
+              setSubmitted(false);
+              setFData({
+                firstName: "",
+                lastName: "",
+                linkedin: "",
+                company: "",
+                website: "",
+                email: "",
+                location: "",
+                pitchDeck: "",
+                role: "",
+                whyJoin: "",
+                referral: "",
+              });
+              setPData({
+                fullName: "",
+                organization: "",
+                email: "",
+                linkedin: "",
+                type: "",
+                referral: "",
+                anythingElse: "",
+              });
+            }}
+            className="text-[12px] font-bold tracking-widest uppercase text-[#FF4D00] hover:text-[#111111] transition-colors"
+          >
+            Submit Another Application
+          </button>
+        </motion.div>
+      </section>
+    );
+  }
+
+  return (
+    <section
+      ref={ref}
+      className="py-16 md:py-24 px-6 md:px-12 lg:px-20 bg-[#FAFAFA] border-t border-b border-[#111111]/10"
+    >
+      <div className="w-full max-w-[1400px] mx-auto">
+        {/* ── Section Header ── */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          className="text-center max-w-3xl mx-auto mb-12 md:mb-16"
+        >
+          <div className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#FF4D00] mb-6">
+            Apply
+          </div>
+          <h2 className="text-[32px] md:text-[48px] lg:text-[64px] font-display font-medium tracking-[-0.03em] leading-[0.9] mb-6">
+            Join xCelero Labs
+          </h2>
+          <p className="text-[17px] md:text-[19px] text-[#111111]/50 font-medium leading-relaxed">
+            Tell us about yourself and what you&apos;re building. We review every
+            application personally — no black boxes, no auto-rejects.
+          </p>
+        </motion.div>
+
+        {/* ── Tab Switcher ── */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
+          className="flex flex-col sm:flex-row gap-0 max-w-2xl mx-auto mb-12 md:mb-16"
+        >
+          <button
+            type="button"
+            onClick={() => setActiveTab("founder")}
+            className={`flex-1 py-4 px-6 text-[11px] sm:text-[12px] font-mono font-bold tracking-[0.15em] uppercase text-center transition-all border border-[#111111]/10 ${
+              activeTab === "founder"
+                ? "bg-[#111111] text-white border-[#111111]"
+                : "bg-transparent text-[#111111]/50 hover:text-[#111111]/70 border-[#111111]/10"
+            }`}
+          >
+            I Am a Startup Founder
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("partner")}
+            className={`flex-1 py-4 px-6 text-[11px] sm:text-[12px] font-mono font-bold tracking-[0.15em] uppercase text-center transition-all border border-[#111111]/10 ${
+              activeTab === "partner"
+                ? "bg-[#111111] text-white border-[#111111]"
+                : "bg-transparent text-[#111111]/50 hover:text-[#111111]/70 border-[#111111]/10"
+            }`}
+          >
+            I Am Looking to Partner or Invest
+          </button>
+        </motion.div>
+
+        {/* ── Forms ── */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6, delay: 0.3, ease: "easeOut" }}
+          className="max-w-2xl mx-auto"
+        >
+          {activeTab === "founder" ? (
+            <form onSubmit={handleSubmit}>
+              {/* Row: First Name + Last Name */}
+              <div className="grid sm:grid-cols-2 gap-6 sm:gap-8 mb-6">
+                <FormField label="First Name" required>
+                  <input
+                    type="text"
+                    value={fData.firstName}
+                    onChange={(e) => fUpdate("firstName", e.target.value)}
+                    className="w-full bg-transparent border-b border-[#111111]/20 focus:border-[#111111] outline-none py-3 text-[15px] font-medium placeholder:text-[#111111]/30 transition-colors"
+                    placeholder="First name"
+                    required
+                  />
+                </FormField>
+                <FormField label="Last Name" required>
+                  <input
+                    type="text"
+                    value={fData.lastName}
+                    onChange={(e) => fUpdate("lastName", e.target.value)}
+                    className="w-full bg-transparent border-b border-[#111111]/20 focus:border-[#111111] outline-none py-3 text-[15px] font-medium placeholder:text-[#111111]/30 transition-colors"
+                    placeholder="Last name"
+                    required
+                  />
+                </FormField>
+              </div>
+
+              {/* Founder(s) LinkedIn URL */}
+              <div className="mb-6">
+                <FormField label="Founder(s) LinkedIn URL" required>
+                  <input
+                    type="url"
+                    value={fData.linkedin}
+                    onChange={(e) => fUpdate("linkedin", e.target.value)}
+                    className="w-full bg-transparent border-b border-[#111111]/20 focus:border-[#111111] outline-none py-3 text-[15px] font-medium placeholder:text-[#111111]/30 transition-colors"
+                    placeholder="www.linkedin.com/in/"
+                    required
+                  />
+                </FormField>
+              </div>
+
+              {/* Company Name */}
+              <div className="mb-6">
+                <FormField label="Company Name" required>
+                  <input
+                    type="text"
+                    value={fData.company}
+                    onChange={(e) => fUpdate("company", e.target.value)}
+                    className="w-full bg-transparent border-b border-[#111111]/20 focus:border-[#111111] outline-none py-3 text-[15px] font-medium placeholder:text-[#111111]/30 transition-colors"
+                    placeholder="Your company name"
+                    required
+                  />
+                </FormField>
+              </div>
+
+              {/* Company Website URL */}
+              <div className="mb-6">
+                <FormField label="Company Website URL">
+                  <input
+                    type="text"
+                    value={fData.website}
+                    onChange={(e) => fUpdate("website", e.target.value)}
+                    className="w-full bg-transparent border-b border-[#111111]/20 focus:border-[#111111] outline-none py-3 text-[15px] font-medium placeholder:text-[#111111]/30 transition-colors"
+                    placeholder="www.yourcompany.com"
+                  />
+                </FormField>
+              </div>
+
+              {/* Email */}
+              <div className="mb-6">
+                <FormField label="Email" required>
+                  <input
+                    type="email"
+                    value={fData.email}
+                    onChange={(e) => fUpdate("email", e.target.value)}
+                    className="w-full bg-transparent border-b border-[#111111]/20 focus:border-[#111111] outline-none py-3 text-[15px] font-medium placeholder:text-[#111111]/30 transition-colors"
+                    placeholder="you@company.com"
+                    required
+                  />
+                </FormField>
+              </div>
+
+              {/* Membership Location */}
+              <div className="mb-6">
+                <FormField label="Membership Location" required>
+                  <SelectField
+                    value={fData.location}
+                    onChange={(v) => fUpdate("location", v)}
+                    options={locationOptions}
+                    placeholder="Select location"
+                    required
+                  />
+                </FormField>
+              </div>
+
+              {/* Pitch Deck URL */}
+              <div className="mb-6">
+                <FormField label="Company Pitch Deck URL (Please Ensure Open Access)" required>
+                  <input
+                    type="url"
+                    value={fData.pitchDeck}
+                    onChange={(e) => fUpdate("pitchDeck", e.target.value)}
+                    className="w-full bg-transparent border-b border-[#111111]/20 focus:border-[#111111] outline-none py-3 text-[15px] font-medium placeholder:text-[#111111]/30 transition-colors"
+                    placeholder="https://drive.google.com/..."
+                    required
+                  />
+                </FormField>
+              </div>
+
+              {/* Role */}
+              <div className="mb-6">
+                <FormField label="Your Role" required>
+                  <SelectField
+                    value={fData.role}
+                    onChange={(v) => fUpdate("role", v)}
+                    options={roleOptions}
+                    placeholder="Select role"
+                    required
+                  />
+                </FormField>
+              </div>
+
+              {/* Why Join */}
+              <div className="mb-6">
+                <FormField label="Why Does Your Company Want to Join xCelero?" required>
+                  <textarea
+                    value={fData.whyJoin}
+                    onChange={(e) => fUpdate("whyJoin", e.target.value)}
+                    className="w-full bg-transparent border border-[#111111]/20 focus:border-[#111111] outline-none p-4 text-[15px] font-medium placeholder:text-[#111111]/30 transition-colors min-h-[120px] resize-y"
+                    placeholder="I want to join xCelero because..."
+                    required
+                  />
+                </FormField>
+              </div>
+
+              {/* How Did You Hear */}
+              <div className="mb-10">
+                <FormField label="How Did You Hear About xCelero?" required>
+                  <SelectField
+                    value={fData.referral}
+                    onChange={(v) => fUpdate("referral", v)}
+                    options={referralOptions}
+                    placeholder="Select source"
+                    required
+                  />
+                </FormField>
+              </div>
+
+              {/* Submit */}
+              <button
+                type="submit"
+                className="w-full py-5 bg-[#111111] text-white text-[12px] font-mono font-bold tracking-widest uppercase hover:bg-[#FF4D00] transition-colors"
+              >
+                Submit Application
+              </button>
+
+              <p className="mt-6 text-[12px] text-[#111111]/40 font-medium leading-[1.6] text-center">
+                By submitting this form you agree to our{" "}
+                <a
+                  href="#"
+                  className="underline hover:text-[#FF4D00] transition-colors"
+                >
+                  Privacy Policy
+                </a>
+                . Your contact information will only be used to communicate about
+                your application and xCelero programs.
+              </p>
+            </form>
+          ) : (
+            /* ── Partner / Invest Form ── */
+            <form onSubmit={handleSubmit}>
+              {/* Full Name */}
+              <div className="mb-6">
+                <FormField label="Full Name" required>
+                  <input
+                    type="text"
+                    value={pData.fullName}
+                    onChange={(e) => pUpdate("fullName", e.target.value)}
+                    className="w-full bg-transparent border-b border-[#111111]/20 focus:border-[#111111] outline-none py-3 text-[15px] font-medium placeholder:text-[#111111]/30 transition-colors"
+                    placeholder="Your full name"
+                    required
+                  />
+                </FormField>
+              </div>
+
+              {/* Organization */}
+              <div className="mb-6">
+                <FormField label="Organization" required>
+                  <input
+                    type="text"
+                    value={pData.organization}
+                    onChange={(e) => pUpdate("organization", e.target.value)}
+                    className="w-full bg-transparent border-b border-[#111111]/20 focus:border-[#111111] outline-none py-3 text-[15px] font-medium placeholder:text-[#111111]/30 transition-colors"
+                    placeholder="Your organization"
+                    required
+                  />
+                </FormField>
+              </div>
+
+              {/* Email */}
+              <div className="mb-6">
+                <FormField label="Email" required>
+                  <input
+                    type="email"
+                    value={pData.email}
+                    onChange={(e) => pUpdate("email", e.target.value)}
+                    className="w-full bg-transparent border-b border-[#111111]/20 focus:border-[#111111] outline-none py-3 text-[15px] font-medium placeholder:text-[#111111]/30 transition-colors"
+                    placeholder="you@organization.com"
+                    required
+                  />
+                </FormField>
+              </div>
+
+              {/* LinkedIn URL */}
+              <div className="mb-6">
+                <FormField label="LinkedIn URL">
+                  <input
+                    type="text"
+                    value={pData.linkedin}
+                    onChange={(e) => pUpdate("linkedin", e.target.value)}
+                    className="w-full bg-transparent border-b border-[#111111]/20 focus:border-[#111111] outline-none py-3 text-[15px] font-medium placeholder:text-[#111111]/30 transition-colors"
+                    placeholder="www.linkedin.com/in/"
+                  />
+                </FormField>
+              </div>
+
+              {/* Type */}
+              <div className="mb-6">
+                <FormField label="Type" required>
+                  <SelectField
+                    value={pData.type}
+                    onChange={(v) => pUpdate("type", v)}
+                    options={partnerTypeOptions}
+                    placeholder="Select type"
+                    required
+                  />
+                </FormField>
+              </div>
+
+              {/* How Did You Hear */}
+              <div className="mb-6">
+                <FormField label="How Did You Hear About xCelero?" required>
+                  <SelectField
+                    value={pData.referral}
+                    onChange={(v) => pUpdate("referral", v)}
+                    options={referralOptions}
+                    placeholder="Select source"
+                    required
+                  />
+                </FormField>
+              </div>
+
+              {/* Anything Else */}
+              <div className="mb-10">
+                <FormField label="Anything Else?">
+                  <textarea
+                    value={pData.anythingElse}
+                    onChange={(e) => pUpdate("anythingElse", e.target.value)}
+                    className="w-full bg-transparent border border-[#111111]/20 focus:border-[#111111] outline-none p-4 text-[15px] font-medium placeholder:text-[#111111]/30 transition-colors min-h-[120px] resize-y"
+                    placeholder="Anything you'd like us to know..."
+                  />
+                </FormField>
+              </div>
+
+              {/* Submit */}
+              <button
+                type="submit"
+                className="w-full py-5 bg-[#111111] text-white text-[12px] font-mono font-bold tracking-widest uppercase hover:bg-[#FF4D00] transition-colors"
+              >
+                Submit Inquiry
+              </button>
+
+              <p className="mt-6 text-[12px] text-[#111111]/40 font-medium leading-[1.6] text-center">
+                By submitting this form you agree to our{" "}
+                <a
+                  href="#"
+                  className="underline hover:text-[#FF4D00] transition-colors"
+                >
+                  Privacy Policy
+                </a>
+                . Your contact information will only be used to communicate about
+                partnership opportunities and xCelero programs.
+              </p>
+            </form>
+          )}
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+/* ── Form Field Wrapper ── */
+function FormField({
+  label,
+  required,
+  children,
+}: {
+  label: string;
+  required?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <label className="block text-[10px] font-mono font-bold tracking-widest uppercase text-[#111111]/50 mb-2">
+        {label}
+        {required && <span className="text-[#FF4D00] ml-1">*</span>}
+      </label>
+      {children}
+    </div>
+  );
+}
+
+/* ── Custom Select Dropdown ── */
+function SelectField({
+  value,
+  onChange,
+  options,
+  placeholder,
+  required,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  options: string[];
+  placeholder: string;
+  required?: boolean;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Close on outside click
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
+        className={`w-full bg-transparent border-b border-[#111111]/20 focus:border-[#111111] outline-none py-3 text-[15px] font-medium text-left flex items-center justify-between transition-colors ${
+          !value ? "text-[#111111]/30" : "text-[#111111]"
+        }`}
+      >
+        <span>{value || placeholder}</span>
+        <ChevronDown
+          className={`w-4 h-4 text-[#111111]/30 transition-transform ${
+            isOpen ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+
+      {/* Hidden native select for form validation */}
+      {required && (
+        <select
+          value={value}
+          onChange={() => {}}
+          required
+          className="sr-only"
+          tabIndex={-1}
+        >
+          <option value="">{placeholder}</option>
+          {options.map((opt) => (
+            <option key={opt} value={opt}>
+              {opt}
+            </option>
+          ))}
+        </select>
+      )}
+
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.15 }}
+          className="absolute z-50 top-full left-0 right-0 mt-1 bg-white border border-[#111111]/10 shadow-lg max-h-64 overflow-y-auto"
+        >
+          {options.map((opt) => (
+            <button
+              key={opt}
+              type="button"
+              onClick={() => {
+                onChange(opt);
+                setIsOpen(false);
+              }}
+              className={`w-full text-left px-4 py-3 text-[14px] font-medium transition-colors hover:bg-[#FAFAFA] hover:text-[#FF4D00] ${
+                value === opt
+                  ? "text-[#FF4D00] bg-[#FF4D00]/5"
+                  : "text-[#111111]/70"
+              }`}
+            >
+              {opt}
+            </button>
+          ))}
+        </motion.div>
+      )}
+    </div>
   );
 }
 
