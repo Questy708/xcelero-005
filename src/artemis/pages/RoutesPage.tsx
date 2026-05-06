@@ -17,10 +17,7 @@ import {
   Flame,
   Anchor,
   Check,
-  Globe,
-  Building2,
   Route,
-  UserCheck,
   Sparkles,
   X,
 } from "lucide-react";
@@ -36,47 +33,63 @@ import {
 import type { RouteLeg, KeyCity } from "@/artemis/data/routes";
 
 /* ══════════════════════════════════════════════════════════════════════════
-   MAP LOCATION DATA — Pre-computed from route leg city coordinates
-   Uses equirectangular projection: x% = (lng+180)/360*100, y% = (90-lat)/180*100
+   MAP LOCATION DATA — Calibrated x/y positions against the Newlab map image
+   (677e1de06571eae8d537fc47_map.avif)
    ══════════════════════════════════════════════════════════════════════════ */
+
+type LabelPos = "left" | "right";
 
 interface MapLocation {
   id: string;
   name: string;
+  x: number;       // percentage from left — calibrated for Newlab map image
+  y: number;       // percentage from top — calibrated for Newlab map image
+  labelPos: LabelPos;
   legId: string;
   legNumber: number;
-  legName: string;
   legColor: string;
   description: string;
   countries: string[];
-  top: number; // percentage from top
-  left: number; // percentage from left
 }
 
-function latLngToMapPercent(lat: number, lng: number): { top: number; left: number } {
-  return {
-    left: ((lng + 180) / 360) * 100,
-    top: ((90 - lat) / 180) * 100,
-  };
-}
-
-const MAP_LOCATIONS: MapLocation[] = routeLegs.flatMap((leg) =>
-  leg.keyCities.map((city) => {
-    const pos = latLngToMapPercent(city.lat, city.lng);
-    return {
-      id: `${leg.id}-${city.name}`,
-      name: city.name,
-      legId: leg.id,
-      legNumber: leg.legNumber,
-      legName: leg.name,
-      legColor: leg.color,
-      description: city.description,
-      countries: leg.countries,
-      top: pos.top,
-      left: pos.left,
-    };
-  })
-);
+const MAP_LOCATIONS: MapLocation[] = [
+  // Leg 1 — Gulf of Guinea Arc
+  { id: "lagos", name: "LAGOS", x: 48.3, y: 55.7, labelPos: "right", legId: "gulf-of-guinea", legNumber: 1, legColor: "#FF4D00", description: "Africa's commercial nerve center — 20M people, limitless velocity", countries: ["Nigeria", "Ghana", "Côte d'Ivoire", "Senegal", "Cameroon"] },
+  { id: "accra", name: "ACCRA", x: 47.3, y: 56.3, labelPos: "right", legId: "gulf-of-guinea", legNumber: 1, legColor: "#FF4D00", description: "Stable gateway for West African fintech and creative industries", countries: ["Nigeria", "Ghana", "Côte d'Ivoire", "Senegal", "Cameroon"] },
+  { id: "abidjan", name: "ABIDJAN", x: 46.3, y: 56.5, labelPos: "left", legId: "gulf-of-guinea", legNumber: 1, legColor: "#FF4D00", description: "Francophone hub — financial services and cocoa logistics", countries: ["Nigeria", "Ghana", "Côte d'Ivoire", "Senegal", "Cameroon"] },
+  { id: "dakar", name: "DAKAR", x: 42.7, y: 50.5, labelPos: "left", legId: "gulf-of-guinea", legNumber: 1, legColor: "#FF4D00", description: "Westernmost point — maritime gateway and digital arts capital", countries: ["Nigeria", "Ghana", "Côte d'Ivoire", "Senegal", "Cameroon"] },
+  { id: "douala", name: "DOUALA", x: 50.0, y: 57.3, labelPos: "right", legId: "gulf-of-guinea", legNumber: 1, legColor: "#FF4D00", description: "Central African port entry — bilingual trade corridor", countries: ["Nigeria", "Ghana", "Côte d'Ivoire", "Senegal", "Cameroon"] },
+  // Leg 2 — Sahel Band
+  { id: "bamako", name: "BAMAKO", x: 45.2, y: 51.8, labelPos: "left", legId: "sahel-band", legNumber: 2, legColor: "#E85D26", description: "Sahel's administrative anchor — music and gold", countries: ["Mali", "Burkina Faso", "Niger", "Chad", "Sudan"] },
+  { id: "ouagadougou", name: "OUAGADOUGOU", x: 47.0, y: 52.0, labelPos: "right", legId: "sahel-band", legNumber: 2, legColor: "#E85D26", description: "Burkinabé cultural capital — artisan commerce and resistance", countries: ["Mali", "Burkina Faso", "Niger", "Chad", "Sudan"] },
+  { id: "niamey", name: "NIAMEY", x: 48.0, y: 51.3, labelPos: "right", legId: "sahel-band", legNumber: 2, legColor: "#E85D26", description: "Niger River gateway — uranium and pastoral trade", countries: ["Mali", "Burkina Faso", "Niger", "Chad", "Sudan"] },
+  { id: "ndjamena", name: "N'DJAMENA", x: 51.4, y: 52.2, labelPos: "right", legId: "sahel-band", legNumber: 2, legColor: "#E85D26", description: "Chad's crossroads — humanitarian logistics hub", countries: ["Mali", "Burkina Faso", "Niger", "Chad", "Sudan"] },
+  { id: "timbuktu", name: "TIMBUKTU", x: 46.6, y: 49.2, labelPos: "left", legId: "sahel-band", legNumber: 2, legColor: "#E85D26", description: "The legendary city of knowledge — manuscripts and memory", countries: ["Mali", "Burkina Faso", "Niger", "Chad", "Sudan"] },
+  // Leg 3 — East African Corridor
+  { id: "nairobi", name: "NAIROBI", x: 57.3, y: 60.7, labelPos: "right", legId: "east-african", legNumber: 3, legColor: "#CC6B33", description: "East Africa's tech capital — M-Pesa, iHub, Silicon Savannah", countries: ["Kenya", "Tanzania", "Uganda", "Rwanda", "Burundi", "Eastern DRC"] },
+  { id: "kigali", name: "KIGALI", x: 55.5, y: 61.0, labelPos: "left", legId: "east-african", legNumber: 3, legColor: "#CC6B33", description: "The clean protocol — governance innovation and ease-of-doing-business", countries: ["Kenya", "Tanzania", "Uganda", "Rwanda", "Burundi", "Eastern DRC"] },
+  { id: "dar-es-salaam", name: "DAR ES SALAAM", x: 58.0, y: 64.2, labelPos: "right", legId: "east-african", legNumber: 3, legColor: "#CC6B33", description: "Indian Ocean port — freight gateway to the interior", countries: ["Kenya", "Tanzania", "Uganda", "Rwanda", "Burundi", "Eastern DRC"] },
+  { id: "kampala", name: "KAMPALA", x: 56.2, y: 59.6, labelPos: "left", legId: "east-african", legNumber: 3, legColor: "#CC6B33", description: "Lake Victoria hub — mobile money and agricultural trade", countries: ["Kenya", "Tanzania", "Uganda", "Rwanda", "Burundi", "Eastern DRC"] },
+  { id: "mombasa", name: "MOMBASA", x: 58.1, y: 62.4, labelPos: "right", legId: "east-african", legNumber: 3, legColor: "#CC6B33", description: "Ancient port city — the Northern Corridor's maritime terminus", countries: ["Kenya", "Tanzania", "Uganda", "Rwanda", "Burundi", "Eastern DRC"] },
+  // Leg 4 — Central African Heartland
+  { id: "kinshasa", name: "KINSHASA", x: 51.5, y: 62.6, labelPos: "left", legId: "central-african", legNumber: 4, legColor: "#B37840", description: "17 million people — the largest francophone city on Earth", countries: ["DRC", "Cameroon", "Gabon", "Congo", "CAR"] },
+  { id: "lubumbashi", name: "LUBUMBASHI", x: 54.8, y: 67.3, labelPos: "right", legId: "central-african", legNumber: 4, legColor: "#B37840", description: "Copperbelt capital — mineral processing and export", countries: ["DRC", "Cameroon", "Gabon", "Congo", "CAR"] },
+  { id: "douala-cam", name: "DOUALA", x: 50.0, y: 57.3, labelPos: "left", legId: "central-african", legNumber: 4, legColor: "#B37840", description: "Atlantic port — the River Stack's maritime gateway", countries: ["DRC", "Cameroon", "Gabon", "Congo", "CAR"] },
+  { id: "brazzaville", name: "BRAZZAVILLE", x: 51.6, y: 62.6, labelPos: "right", legId: "central-african", legNumber: 4, legColor: "#B37840", description: "Pool Malebo — twin city to Kinshasa across the river", countries: ["DRC", "Cameroon", "Gabon", "Congo", "CAR"] },
+  { id: "yaounde", name: "YAOUNDÉ", x: 50.5, y: 57.4, labelPos: "right", legId: "central-african", legNumber: 4, legColor: "#B37840", description: "Cameroon's administrative capital — bilingual bridge", countries: ["DRC", "Cameroon", "Gabon", "Congo", "CAR"] },
+  // Leg 5 — Southern Arc
+  { id: "harare", name: "HARARE", x: 55.7, y: 71.1, labelPos: "right", legId: "southern-arc", legNumber: 5, legColor: "#99854D", description: "Zimbabwe's capital — agricultural trade and tech emergence", countries: ["Zimbabwe", "Zambia", "Angola", "Lesotho", "Eswatini", "Malawi"] },
+  { id: "lusaka", name: "LUSAKA", x: 55.0, y: 69.6, labelPos: "left", legId: "southern-arc", legNumber: 5, legColor: "#99854D", description: "Zambia's commercial center — Copperbelt logistics hub", countries: ["Zimbabwe", "Zambia", "Angola", "Lesotho", "Eswatini", "Malawi"] },
+  { id: "luanda", name: "LUANDA", x: 50.9, y: 65.4, labelPos: "left", legId: "southern-arc", legNumber: 5, legColor: "#99854D", description: "Angola's oil capital — Portuguese-speaking gateway", countries: ["Zimbabwe", "Zambia", "Angola", "Lesotho", "Eswatini", "Malawi"] },
+  { id: "livingstone", name: "LIVINGSTONE", x: 54.4, y: 71.1, labelPos: "left", legId: "southern-arc", legNumber: 5, legColor: "#99854D", description: "Victoria Falls — tourism and energy infrastructure", countries: ["Zimbabwe", "Zambia", "Angola", "Lesotho", "Eswatini", "Malawi"] },
+  { id: "bulawayo", name: "BULAWAYO", x: 55.1, y: 72.7, labelPos: "right", legId: "southern-arc", legNumber: 5, legColor: "#99854D", description: "Zimbabwe's second city — rail heritage and industrial base", countries: ["Zimbabwe", "Zambia", "Angola", "Lesotho", "Eswatini", "Malawi"] },
+  // Leg 6 — North Africa & Global Gateways
+  { id: "cairo", name: "CAIRO", x: 55.8, y: 40.8, labelPos: "right", legId: "north-africa-global", legNumber: 6, legColor: "#FF6B2B", description: "20 million people — Africa's largest city and energy corridor", countries: ["Egypt", "Morocco", "Algeria", "Tunisia", "+ 19 global jurisdictions"] },
+  { id: "casablanca", name: "CASABLANCA", x: 45.3, y: 38.5, labelPos: "left", legId: "north-africa-global", legNumber: 6, legColor: "#FF6B2B", description: "Morocco's economic engine — maritime and financial gateway", countries: ["Egypt", "Morocco", "Algeria", "Tunisia", "+ 19 global jurisdictions"] },
+  { id: "tunis", name: "TUNIS", x: 50.1, y: 36.5, labelPos: "right", legId: "north-africa-global", legNumber: 6, legColor: "#FF6B2B", description: "Carthage's heir — Mediterranean trade and digital governance", countries: ["Egypt", "Morocco", "Algeria", "Tunisia", "+ 19 global jurisdictions"] },
+  { id: "dubai", name: "DUBAI", x: 62.3, y: 43.9, labelPos: "right", legId: "north-africa-global", legNumber: 6, legColor: "#FF6B2B", description: "Global capital hub — diaspora investment and logistics", countries: ["Egypt", "Morocco", "Algeria", "Tunisia", "+ 19 global jurisdictions"] },
+  { id: "london", name: "LONDON", x: 47.4, y: 27.2, labelPos: "right", legId: "north-africa-global", legNumber: 6, legColor: "#FF6B2B", description: "Financial gateway — capital markets and regulatory bridge", countries: ["Egypt", "Morocco", "Algeria", "Tunisia", "+ 19 global jurisdictions"] },
+];
 
 
 
@@ -304,9 +317,9 @@ function MapSection({
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   BLUEPRINT MAP — Static world map image + positioned pin markers
-   + hover tooltips + slide-in detail panel
-   Based on: https://github.com/Questy708/map--code-t
+   BLUEPRINT MAP — Newlab-style: static world map image + positioned pin
+   markers with always-visible labels + slide-in detail panel
+   Based on: https://github.com/Questy708/map2-
    ══════════════════════════════════════════════════════════════════════════ */
 function BlueprintMap({
   activeLeg,
@@ -315,284 +328,176 @@ function BlueprintMap({
   activeLeg: string | null;
   setActiveLeg: (id: string | null) => void;
 }) {
-  const [hoveredLoc, setHoveredLoc] = useState<MapLocation | null>(null);
-  const [selectedLoc, setSelectedLoc] = useState<MapLocation | null>(null);
+  const [activeLocId, setActiveLocId] = useState<string | null>(null);
   const isAnyActive = activeLeg !== null;
-  const displayLoc = selectedLoc || hoveredLoc;
 
-  const scrollToLeg = useCallback((legId: string) => {
-    const el = document.getElementById(`leg-${legId}`);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, []);
+  const activeLocData = useMemo(
+    () => MAP_LOCATIONS.find((l) => l.id === activeLocId),
+    [activeLocId]
+  );
 
   const visibleLocations = useMemo(
     () => (isAnyActive ? MAP_LOCATIONS.filter((l) => l.legId === activeLeg) : MAP_LOCATIONS),
     [isAnyActive, activeLeg]
   );
 
-  const legOfDisplay = displayLoc
-    ? routeLegs.find((l) => l.id === displayLoc.legId)
+  const legOfActive = activeLocData
+    ? routeLegs.find((l) => l.id === activeLocData.legId)
     : null;
+
+  const scrollToLeg = useCallback((legId: string) => {
+    const el = document.getElementById(`leg-${legId}`);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
 
   return (
     <div className="w-full relative">
-      {/* Dynamic header */}
-      <div className="text-center mb-6 min-h-[60px]">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={displayLoc ? displayLoc.id : "default"}
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-            transition={{ duration: 0.25 }}
-          >
-            <h3 className="text-2xl md:text-3xl font-display font-medium tracking-tight mb-1">
-              {displayLoc ? (
-                <>
-                  <span className="text-[#111111]/30 text-sm font-mono font-bold tracking-widest uppercase mr-3">
-                    Leg {displayLoc.legNumber}
-                  </span>
-                  <span style={{ color: displayLoc.legColor }}>{displayLoc.name}</span>
-                </>
-              ) : (
-                "The Six Legs"
-              )}
-            </h3>
-            <p className="text-sm text-[#111111]/40 max-w-md mx-auto">
-              {displayLoc
-                ? displayLoc.description
-                : "Hover over a location to explore. Click for details."}
-            </p>
-          </motion.div>
-        </AnimatePresence>
-      </div>
-
       {/* Map container */}
-      <div className="relative w-full overflow-hidden rounded-xl border border-[#111111]/8">
-        {/* Click-away layer */}
-        <div
-          className="absolute inset-0 z-10 cursor-default"
-          onClick={() => setSelectedLoc(null)}
-          aria-label="Close panel"
-          role="button"
-          tabIndex={0}
-        />
-
-        {/* World map image */}
+      <div
+        className="relative w-full overflow-hidden bg-white"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) {
+            setActiveLocId(null);
+          }
+        }}
+      >
+        {/* World map image — Newlab topographic map */}
         <img
           alt="World Map showing xCelero Routes"
-          className="w-full h-auto block select-none pointer-events-none"
-          src="/routes/world-map-clean.png"
-          style={{ filter: "grayscale(0.5) contrast(1.1) brightness(1.05)" }}
+          className="w-full h-auto pointer-events-none select-none opacity-80"
+          src="/routes/newlab-map.avif"
         />
 
-        {/* Interactive pin markers */}
-        {MAP_LOCATIONS.map((loc) => {
-          const isActive = activeLeg === loc.legId;
-          const visible = !isAnyActive || isActive;
-          const isHovered = hoveredLoc?.id === loc.id;
-          const isSelected = selectedLoc?.id === loc.id;
-
-          return (
-            <button
-              key={loc.id}
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedLoc(isSelected ? null : loc);
-                if (!isActive) {
-                  setActiveLeg(loc.legId);
-                }
-              }}
-              onMouseEnter={() => setHoveredLoc(loc)}
-              onMouseLeave={() => setHoveredLoc(null)}
-              className="absolute group focus:outline-none z-20"
-              style={{
-                top: `${loc.top}%`,
-                left: `${loc.left}%`,
-                transform: "translate(-50%, -50%)",
-              }}
-              aria-label={`View details for ${loc.name}`}
-            >
-              {/* Hover hitbox — transparent larger area for easier targeting */}
-              <span
-                className={`absolute inset-0 rounded-lg transition-all duration-300 transform -translate-x-1/3 -translate-y-1/3 ${
-                  isHovered || isSelected
-                    ? "scale-150 bg-black/5 shadow-[0_4px_20px_rgba(0,0,0,0.12)] backdrop-blur-[1px] border border-black/10"
-                    : ""
-                } ${isSelected ? "scale-150 bg-black/5 shadow-[0_4px_20px_rgba(0,0,0,0.12)] backdrop-blur-[1px] border-black/10" : ""}`}
-                style={{ width: 40, height: 40, left: "50%", top: "50%" }}
-              />
-
-              {/* Pin dot */}
-              <span className="relative flex items-center justify-center">
-                {/* Outer pulse ring */}
-                <span
-                  className={`absolute rounded-full transition-all duration-300 ${
-                    isHovered || isSelected ? "opacity-20" : "opacity-0"
-                  }`}
-                  style={{
-                    width: 24,
-                    height: 24,
-                    backgroundColor: loc.legColor,
-                    transform: isHovered || isSelected ? "scale(1)" : "scale(0.5)",
-                  }}
-                />
-                {/* Active ring */}
-                {(isActive || isHovered) && (
-                  <span
-                    className="absolute rounded-full opacity-25"
-                    style={{
-                      width: 18,
-                      height: 18,
-                      backgroundColor: loc.legColor,
-                    }}
-                  />
-                )}
-                {/* Core dot */}
-                <span
-                  className={`relative rounded-full border-2 border-white transition-all duration-300 ${
-                    isHovered || isSelected ? "scale-125" : ""
-                  }`}
-                  style={{
-                    width: isActive ? 10 : 7,
-                    height: isActive ? 10 : 7,
-                    backgroundColor: loc.legColor,
-                    opacity: visible ? (isActive ? 1 : 0.55) : 0.08,
-                    boxShadow: isHovered || isSelected ? `0 0 10px ${loc.legColor}80` : "none",
-                  }}
-                />
-              </span>
-
-              {/* City name label on hover/active */}
-              <AnimatePresence>
-                {(isHovered || (isActive && visible)) && (
-                  <motion.span
-                    initial={{ opacity: 0, y: 4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 4 }}
-                    transition={{ duration: 0.15 }}
-                    className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap pointer-events-none"
-                    style={{ top: isActive ? 16 : 13 }}
-                  >
-                    <span
-                      className="text-[9px] md:text-[10px] font-mono font-bold tracking-wider uppercase px-2 py-0.5 rounded-sm text-white"
-                      style={{ backgroundColor: loc.legColor }}
-                    >
-                      {loc.name}
-                    </span>
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </button>
-          );
-        })}
-
-        {/* Leg number indicators */}
-        {routeLegs.map((leg) => {
-          const firstCity = leg.keyCities[0];
-          if (!firstCity) return null;
-          const isActive = activeLeg === leg.id;
-          const visible = !isAnyActive || isActive;
-          if (!visible) return null;
-
-          const pos = latLngToMapPercent(firstCity.lat, firstCity.lng);
+        {/* Pin markers with always-visible labels */}
+        {visibleLocations.map((loc, index) => {
+          const isActive = activeLocId === loc.id;
           return (
             <div
-              key={`badge-${leg.id}`}
-              className="absolute z-20 pointer-events-none"
-              style={{
-                top: `${pos.top}%`,
-                left: `${pos.left}%`,
-                transform: "translate(-200%, -200%)",
-              }}
+              key={loc.id}
+              className={`absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center ${isActive ? "z-40" : "z-10"}`}
+              style={{ left: `${loc.x}%`, top: `${loc.y}%` }}
             >
-              <span
-                className="flex items-center justify-center w-5 h-5 rounded-full text-white text-[9px] font-mono font-bold"
-                style={{ backgroundColor: leg.color, opacity: isActive ? 1 : 0.6 }}
+              <motion.div
+                initial={{ scale: 0, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ type: "spring", stiffness: 350, damping: 25, delay: index * 0.05 }}
+                className="relative flex items-center justify-center"
               >
-                {leg.legNumber}
-              </span>
+                {/* Colored marker dot */}
+                <button
+                  onClick={() => {
+                    setActiveLocId(activeLocId === loc.id ? null : loc.id);
+                    setActiveLeg(loc.legId);
+                  }}
+                  className={`relative w-3.5 h-3.5 md:w-4 md:h-4 rounded-full shrink-0 cursor-pointer transition-all duration-200 border-[2.5px] border-transparent hover:border-black/20 hover:scale-110 ${isActive ? "scale-125 border-black/30" : ""}`}
+                  style={{ backgroundColor: loc.legColor }}
+                  aria-label={`View ${loc.name}`}
+                />
+
+                {/* Always-visible label */}
+                <div
+                  className={`absolute bg-[#111111] text-white font-mono text-[8px] md:text-[10px] font-bold tracking-[0.15em] px-2 py-1 md:px-3 md:py-1.5 whitespace-nowrap top-1/2 -translate-y-1/2 pointer-events-none shadow-sm transition-all duration-200 ${
+                    isActive ? "bg-black" : ""
+                  } ${loc.labelPos === "left" ? "right-full mr-2 md:mr-3" : "left-full ml-2 md:ml-3"}`}
+                >
+                  {loc.name}
+                </div>
+              </motion.div>
             </div>
           );
         })}
 
-        {/* Slide-in Side Panel */}
+        {/* Info Panel Overlay */}
         <AnimatePresence>
-          {selectedLoc && (
+          {activeLocData && (
             <motion.div
-              initial={{ x: "100%", opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: "100%", opacity: 0 }}
-              transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="absolute top-0 right-0 h-full w-72 md:w-80 bg-white/95 backdrop-blur-md shadow-[-4px_0_24px_rgba(0,0,0,0.06)] border-l border-[#111111]/8 p-6 sm:p-8 z-30 flex flex-col"
+              initial={{ opacity: 0, x: 50 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 50, transition: { duration: 0.2 } }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute top-4 bottom-4 right-4 w-64 sm:w-72 md:w-80 lg:w-96 bg-white border border-[#111111]/10 shadow-2xl p-6 md:p-8 flex flex-col z-50 overflow-y-auto"
             >
               <button
-                onClick={() => setSelectedLoc(null)}
-                className="absolute p-2 top-4 right-4 text-[#111111]/30 hover:text-[#111111] transition-colors rounded-full hover:bg-[#111111]/5 focus:outline-none focus:ring-2 focus:ring-[#111111]/20"
-                aria-label="Close"
+                onClick={() => setActiveLocId(null)}
+                className="absolute top-4 right-4 p-2 text-[#111111]/30 hover:text-[#111111] transition-colors"
+                aria-label="Close panel"
               >
-                <X size={18} />
+                <X className="w-5 h-5" />
               </button>
 
               {/* Leg indicator */}
-              <div className="flex items-center gap-2 mb-3">
+              <div className="flex items-center gap-2 mb-4 mt-2">
                 <span
                   className="w-3 h-3 rounded-full shrink-0"
-                  style={{ backgroundColor: selectedLoc.legColor }}
+                  style={{ backgroundColor: activeLocData.legColor }}
                 />
-                <span className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase" style={{ color: selectedLoc.legColor }}>
-                  Leg {selectedLoc.legNumber}
+                <span className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase" style={{ color: activeLocData.legColor }}>
+                  Leg {activeLocData.legNumber}
                 </span>
               </div>
 
-              <h2 className="text-2xl font-display font-bold mb-1 pr-6">{selectedLoc.name}</h2>
-              <div className="w-10 h-1 mb-5" style={{ backgroundColor: selectedLoc.legColor }} />
+              {/* City name */}
+              <h3 className="text-2xl font-display font-medium uppercase tracking-tight text-[#111111] mb-4 pr-8">
+                {activeLocData.name}
+              </h3>
 
-              <p className="text-[#111111]/60 mb-6 leading-relaxed text-sm">
-                {selectedLoc.description}
-              </p>
+              <div className="w-10 h-1 mb-5" style={{ backgroundColor: activeLocData.legColor }} />
 
-              {/* Route info */}
-              {legOfDisplay && (
-                <div className="mb-6">
-                  <h3 className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-[#111111]/30 mb-3">
-                    Route
-                  </h3>
-                  <p className="text-sm font-display font-medium text-[#111111]/70">
-                    {legOfDisplay.name}
-                  </p>
-                  <p className="text-xs text-[#111111]/40 mt-1">
-                    {legOfDisplay.subtitle} — {legOfDisplay.hubCount} hubs
+              <div className="space-y-6">
+                {/* About */}
+                <div>
+                  <h4 className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase mb-2" style={{ color: activeLocData.legColor }}>
+                    About
+                  </h4>
+                  <p className="text-[#111111]/60 text-sm leading-relaxed">
+                    {activeLocData.description}
                   </p>
                 </div>
-              )}
 
-              {/* Countries */}
-              <div className="mt-auto">
-                <h3 className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-[#111111]/30 mb-3">
-                  Countries
-                </h3>
-                <div className="flex flex-wrap gap-1.5">
-                  {selectedLoc.countries.map((c) => (
-                    <span
-                      key={c}
-                      className="px-2.5 py-1 text-[10px] font-medium bg-[#111111] text-white rounded-full"
-                    >
-                      {c}
-                    </span>
-                  ))}
+                {/* Route info */}
+                {legOfActive && (
+                  <div>
+                    <h4 className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase mb-2" style={{ color: activeLocData.legColor }}>
+                      Route
+                    </h4>
+                    <p className="text-sm font-display font-medium text-[#111111]/70">
+                      {legOfActive.name}
+                    </p>
+                    <p className="text-xs text-[#111111]/40 mt-1">
+                      {legOfActive.subtitle} — {legOfActive.hubCount} hubs
+                    </p>
+                  </div>
+                )}
+
+                {/* Countries */}
+                <div>
+                  <h4 className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase mb-3" style={{ color: activeLocData.legColor }}>
+                    Countries
+                  </h4>
+                  <ul className="flex flex-wrap gap-2">
+                    {activeLocData.countries.map((c, i) => (
+                      <li
+                        key={i}
+                        className="bg-[#111111]/[0.06] px-3 py-1.5 text-xs font-medium text-[#111111]/70 rounded-sm"
+                      >
+                        {c}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
+              </div>
 
-                {/* View leg button */}
+              {/* View leg details button */}
+              <div className="mt-auto pt-6">
                 <button
-                  className="mt-6 w-full py-3 text-[11px] font-mono font-bold tracking-widest uppercase text-white transition-opacity hover:opacity-90"
-                  style={{ backgroundColor: selectedLoc.legColor }}
+                  className="w-full py-3 text-[11px] font-mono font-bold tracking-widest uppercase text-white transition-opacity hover:opacity-90"
+                  style={{ backgroundColor: activeLocData.legColor }}
                   onClick={() => {
-                    scrollToLeg(selectedLoc.legId);
-                    setSelectedLoc(null);
+                    scrollToLeg(activeLocData.legId);
+                    setActiveLocId(null);
                   }}
                 >
-                  View Leg {selectedLoc.legNumber} Details
+                  View Leg {activeLocData.legNumber} Details
                 </button>
               </div>
             </motion.div>
