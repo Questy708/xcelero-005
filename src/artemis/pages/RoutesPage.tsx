@@ -251,8 +251,9 @@ function PreambleSection() {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   MAP SECTION — Blueprint-style: static world map image + positioned pins
-   + dynamic header + slide-in side panel
+   MAP SECTION — Blueprint-style (based on map2- pattern):
+   Section heading + leg filter buttons + static world map image
+   + positioned pins with labels + slide-in detail panel
    ══════════════════════════════════════════════════════════════════════════ */
 function MapSection({
   activeLeg,
@@ -265,40 +266,43 @@ function MapSection({
   const isInView = useInView(ref, { once: true, margin: "-60px" });
 
   return (
-    <section ref={ref} className="border-b border-[#111111]/10">
-      {/* Section label + filter buttons */}
-      <div className="py-12 md:py-16 px-6 md:px-12 lg:px-20 border-b border-[#111111]/10">
-        <div className="w-full max-w-7xl mx-auto">
-          <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#FF4D00] mb-6 block">
-            The Six Legs — Interactive Map
-          </span>
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={() => setActiveLeg(null)}
-              className={`px-3 py-1.5 text-[11px] font-mono font-bold tracking-widest uppercase border transition-colors ${
-                activeLeg === null
-                  ? "bg-[#111111] text-white border-[#111111]"
-                  : "bg-white text-[#111111]/50 border-[#111111]/15 hover:border-[#111111]/30"
-              }`}
-            >
-              All Legs
-            </button>
-            {routeLegs.map((leg) => (
-              <button
-                key={leg.id}
-                onClick={() => setActiveLeg(activeLeg === leg.id ? null : leg.id)}
-                className={`px-3 py-1.5 text-[11px] font-mono font-bold tracking-widest uppercase border transition-colors ${
-                  activeLeg === leg.id
-                    ? "text-white border-transparent"
-                    : "bg-white text-[#111111]/50 border-[#111111]/15 hover:border-[#111111]/30"
-                }`}
-                style={activeLeg === leg.id ? { backgroundColor: leg.color, borderColor: leg.color } : {}}
-              >
-                {leg.legNumber}. {leg.name.split(" ")[0]}
-              </button>
-            ))}
-          </div>
-        </div>
+    <section ref={ref} className="py-16 md:py-24 px-6 md:px-12 lg:px-20 max-w-[1400px] mx-auto w-full bg-white relative">
+      {/* Section heading — matching blueprint style */}
+      <div className="mb-12">
+        <h2 className="text-4xl md:text-5xl font-medium tracking-tight mb-4 uppercase text-black">
+          THE ROUTE
+        </h2>
+        <p className="text-gray-500 max-w-lg uppercase tracking-widest text-sm font-mono">
+          Global hubs across the geographies that will define the next century
+        </p>
+      </div>
+
+      {/* Leg filter buttons */}
+      <div className="flex flex-wrap gap-2 mb-8">
+        <button
+          onClick={() => setActiveLeg(null)}
+          className={`px-3 py-1.5 text-[11px] font-mono font-bold tracking-widest uppercase border transition-colors ${
+            activeLeg === null
+              ? "bg-[#111111] text-white border-[#111111]"
+              : "bg-white text-[#111111]/50 border-[#111111]/15 hover:border-[#111111]/30"
+          }`}
+        >
+          All Legs
+        </button>
+        {routeLegs.map((leg) => (
+          <button
+            key={leg.id}
+            onClick={() => setActiveLeg(activeLeg === leg.id ? null : leg.id)}
+            className={`px-3 py-1.5 text-[11px] font-mono font-bold tracking-widest uppercase border transition-colors ${
+              activeLeg === leg.id
+                ? "text-white border-transparent"
+                : "bg-white text-[#111111]/50 border-[#111111]/15 hover:border-[#111111]/30"
+            }`}
+            style={activeLeg === leg.id ? { backgroundColor: leg.color, borderColor: leg.color } : {}}
+          >
+            {leg.legNumber}. {leg.name.split(" ")[0]}
+          </button>
+        ))}
       </div>
 
       {/* Map container */}
@@ -306,20 +310,18 @@ function MapSection({
         initial={{ opacity: 0, y: 20 }}
         animate={isInView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.8, ease: "easeOut" }}
-        className="py-8 md:py-12 px-6 md:px-12 lg:px-20 bg-white"
+        className="w-full"
       >
-        <div className="w-full max-w-6xl mx-auto">
-          <BlueprintMap activeLeg={activeLeg} setActiveLeg={setActiveLeg} />
-        </div>
+        <BlueprintMap activeLeg={activeLeg} setActiveLeg={setActiveLeg} />
       </motion.div>
     </section>
   );
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   BLUEPRINT MAP — Newlab-style: static world map image + positioned pin
-   markers with always-visible labels + slide-in detail panel
-   Based on: https://github.com/Questy708/map2-
+   BLUEPRINT MAP — Based on map2- pattern:
+   Static world map image + positioned pin markers with always-visible
+   labels + slide-in detail panel with Framer Motion animations
    ══════════════════════════════════════════════════════════════════════════ */
 function BlueprintMap({
   activeLeg,
@@ -351,175 +353,145 @@ function BlueprintMap({
   }, []);
 
   return (
-    <div className="w-full relative">
-      {/* Map container */}
-      <div
-        className="relative w-full overflow-hidden bg-white"
-        onClick={(e) => {
-          if (e.target === e.currentTarget) {
-            setActiveLocId(null);
-          }
-        }}
-      >
-        {/* World map image — Newlab topographic map */}
-        <img
-          alt="World Map showing xCelero Routes"
-          className="w-full h-auto pointer-events-none select-none opacity-80"
-          src="/routes/newlab-map.avif"
-        />
+    <div
+      className="relative w-full overflow-hidden bg-white"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          setActiveLocId(null);
+        }
+      }}
+    >
+      {/* World map image — Newlab topographic map */}
+      <img
+        alt="World Map showing xCelero Routes"
+        className="w-full h-auto pointer-events-none select-none opacity-80"
+        src="/routes/newlab-map.avif"
+      />
 
-        {/* Pin markers with always-visible labels */}
-        {visibleLocations.map((loc, index) => {
-          const isActive = activeLocId === loc.id;
-          return (
-            <div
-              key={loc.id}
-              className={`absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center ${isActive ? "z-40" : "z-10"}`}
-              style={{ left: `${loc.x}%`, top: `${loc.y}%` }}
-            >
-              <motion.div
-                initial={{ scale: 0, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ type: "spring", stiffness: 350, damping: 25, delay: index * 0.05 }}
-                className="relative flex items-center justify-center"
-              >
-                {/* Colored marker dot */}
-                <button
-                  onClick={() => {
-                    setActiveLocId(activeLocId === loc.id ? null : loc.id);
-                    setActiveLeg(loc.legId);
-                  }}
-                  className={`relative w-3.5 h-3.5 md:w-4 md:h-4 rounded-full shrink-0 cursor-pointer transition-all duration-200 border-[2.5px] border-transparent hover:border-black/20 hover:scale-110 ${isActive ? "scale-125 border-black/30" : ""}`}
-                  style={{ backgroundColor: loc.legColor }}
-                  aria-label={`View ${loc.name}`}
-                />
-
-                {/* Always-visible label */}
-                <div
-                  className={`absolute bg-[#111111] text-white font-mono text-[8px] md:text-[10px] font-bold tracking-[0.15em] px-2 py-1 md:px-3 md:py-1.5 whitespace-nowrap top-1/2 -translate-y-1/2 pointer-events-none shadow-sm transition-all duration-200 ${
-                    isActive ? "bg-black" : ""
-                  } ${loc.labelPos === "left" ? "right-full mr-2 md:mr-3" : "left-full ml-2 md:ml-3"}`}
-                >
-                  {loc.name}
-                </div>
-              </motion.div>
-            </div>
-          );
-        })}
-
-        {/* Info Panel Overlay */}
-        <AnimatePresence>
-          {activeLocData && (
+      {/* Pin markers with always-visible labels — blueprint pattern */}
+      {visibleLocations.map((loc, index) => {
+        const isActive = activeLocId === loc.id;
+        return (
+          <div
+            key={loc.id}
+            className={`absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center ${isActive ? "z-40" : "z-10"}`}
+            style={{ left: `${loc.x}%`, top: `${loc.y}%` }}
+          >
             <motion.div
-              initial={{ opacity: 0, x: 50 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 50, transition: { duration: 0.2 } }}
-              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute top-4 bottom-4 right-4 w-64 sm:w-72 md:w-80 lg:w-96 bg-white border border-[#111111]/10 shadow-2xl p-6 md:p-8 flex flex-col z-50 overflow-y-auto"
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: "spring", stiffness: 350, damping: 25, delay: index * 0.15 }}
+              className="relative flex items-center justify-center"
             >
+              {/* Colored marker dot */}
               <button
-                onClick={() => setActiveLocId(null)}
-                className="absolute top-4 right-4 p-2 text-[#111111]/30 hover:text-[#111111] transition-colors"
-                aria-label="Close panel"
+                onClick={() => {
+                  setActiveLocId(activeLocId === loc.id ? null : loc.id);
+                  setActiveLeg(loc.legId);
+                }}
+                className={`relative w-4 h-4 md:w-5 md:h-5 rounded-full shrink-0 cursor-pointer transition-colors border-[3px] border-transparent hover:border-black ${
+                  isActive ? "border-black" : ""
+                }`}
+                style={{ backgroundColor: loc.legColor }}
+                aria-label={`View ${loc.name}`}
+              />
+
+              {/* Always-visible label — blueprint style */}
+              <div
+                className={`absolute bg-black text-white font-mono text-xs md:text-sm font-bold tracking-[0.15em] px-3 py-1.5 md:px-4 md:py-2.5 whitespace-nowrap top-1/2 -translate-y-1/2 pointer-events-none shadow-sm ${
+                  loc.labelPos === "left" ? "right-full mr-2 md:mr-3" : "left-full ml-2 md:ml-3"
+                }`}
               >
-                <X className="w-5 h-5" />
-              </button>
-
-              {/* Leg indicator */}
-              <div className="flex items-center gap-2 mb-4 mt-2">
-                <span
-                  className="w-3 h-3 rounded-full shrink-0"
-                  style={{ backgroundColor: activeLocData.legColor }}
-                />
-                <span className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase" style={{ color: activeLocData.legColor }}>
-                  Leg {activeLocData.legNumber}
-                </span>
-              </div>
-
-              {/* City name */}
-              <h3 className="text-2xl font-display font-medium uppercase tracking-tight text-[#111111] mb-4 pr-8">
-                {activeLocData.name}
-              </h3>
-
-              <div className="w-10 h-1 mb-5" style={{ backgroundColor: activeLocData.legColor }} />
-
-              <div className="space-y-6">
-                {/* About */}
-                <div>
-                  <h4 className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase mb-2" style={{ color: activeLocData.legColor }}>
-                    About
-                  </h4>
-                  <p className="text-[#111111]/60 text-sm leading-relaxed">
-                    {activeLocData.description}
-                  </p>
-                </div>
-
-                {/* Route info */}
-                {legOfActive && (
-                  <div>
-                    <h4 className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase mb-2" style={{ color: activeLocData.legColor }}>
-                      Route
-                    </h4>
-                    <p className="text-sm font-display font-medium text-[#111111]/70">
-                      {legOfActive.name}
-                    </p>
-                    <p className="text-xs text-[#111111]/40 mt-1">
-                      {legOfActive.subtitle} — {legOfActive.hubCount} hubs
-                    </p>
-                  </div>
-                )}
-
-                {/* Countries */}
-                <div>
-                  <h4 className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase mb-3" style={{ color: activeLocData.legColor }}>
-                    Countries
-                  </h4>
-                  <ul className="flex flex-wrap gap-2">
-                    {activeLocData.countries.map((c, i) => (
-                      <li
-                        key={i}
-                        className="bg-[#111111]/[0.06] px-3 py-1.5 text-xs font-medium text-[#111111]/70 rounded-sm"
-                      >
-                        {c}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-
-              {/* View leg details button */}
-              <div className="mt-auto pt-6">
-                <button
-                  className="w-full py-3 text-[11px] font-mono font-bold tracking-widest uppercase text-white transition-opacity hover:opacity-90"
-                  style={{ backgroundColor: activeLocData.legColor }}
-                  onClick={() => {
-                    scrollToLeg(activeLocData.legId);
-                    setActiveLocId(null);
-                  }}
-                >
-                  View Leg {activeLocData.legNumber} Details
-                </button>
+                {loc.name}
               </div>
             </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+          </div>
+        );
+      })}
 
-      {/* Legend */}
-      <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-[10px] font-mono text-[#111111]/40">
-        {routeLegs.map((leg) => (
-          <button
-            key={leg.id}
-            onClick={() => setActiveLeg(activeLeg === leg.id ? null : leg.id)}
-            className="flex items-center gap-2 hover:text-[#111111]/70 transition-colors"
+      {/* Info Panel Overlay — blueprint slide-in panel */}
+      <AnimatePresence>
+        {activeLocData && (
+          <motion.div
+            initial={{ opacity: 0, x: 50 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 50, transition: { duration: 0.2 } }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute top-4 bottom-4 right-4 md:w-80 lg:w-96 bg-white border border-gray-200 shadow-2xl p-6 md:p-8 flex flex-col z-50 overflow-y-auto"
           >
-            <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: leg.color }} />
-            <span>
-              Leg {leg.legNumber}: {leg.name}
-            </span>
-          </button>
-        ))}
-      </div>
+            <button
+              onClick={() => setActiveLocId(null)}
+              className="absolute top-4 right-4 p-2 text-gray-400 hover:text-black transition-colors"
+              aria-label="Close panel"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            {/* City name — blueprint style */}
+            <h3 className="text-2xl font-medium uppercase tracking-tight text-black mb-6 mt-4">
+              {activeLocData.name}
+            </h3>
+
+            <div className="space-y-6">
+              {/* About */}
+              <div>
+                <h4 className="text-xs font-mono uppercase tracking-widest mb-2" style={{ color: activeLocData.legColor }}>
+                  About
+                </h4>
+                <p className="text-gray-600 text-sm leading-relaxed">
+                  {activeLocData.description}
+                </p>
+              </div>
+
+              {/* Route info */}
+              {legOfActive && (
+                <div>
+                  <h4 className="text-xs font-mono uppercase tracking-widest mb-2" style={{ color: activeLocData.legColor }}>
+                    Route
+                  </h4>
+                  <p className="text-sm font-medium text-[#111111]/70">
+                    {legOfActive.name}
+                  </p>
+                  <p className="text-xs text-[#111111]/40 mt-1">
+                    {legOfActive.subtitle} — {legOfActive.hubCount} hubs
+                  </p>
+                </div>
+              )}
+
+              {/* Countries — blueprint style tag chips */}
+              <div>
+                <h4 className="text-xs font-mono uppercase tracking-widest mb-3" style={{ color: activeLocData.legColor }}>
+                  Countries
+                </h4>
+                <ul className="flex flex-wrap gap-2">
+                  {activeLocData.countries.map((c, i) => (
+                    <li
+                      key={i}
+                      className="bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-800 rounded-sm"
+                    >
+                      {c}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            {/* View leg details button */}
+            <div className="mt-auto pt-6">
+              <button
+                className="w-full py-3 text-[11px] font-mono font-bold tracking-widest uppercase text-white transition-opacity hover:opacity-90"
+                style={{ backgroundColor: activeLocData.legColor }}
+                onClick={() => {
+                  scrollToLeg(activeLocData.legId);
+                  setActiveLocId(null);
+                }}
+              >
+                View Leg {activeLocData.legNumber} Details
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

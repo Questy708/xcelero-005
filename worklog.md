@@ -74,3 +74,29 @@ Stage Summary:
   4. FROM IDEA TO COMPANY with 4 venture cards matching Ventures page layout
   5. Zero italics remaining anywhere on the site
   6. Programs listing page completely redesigned with card-based layout
+---
+Task ID: 1
+Agent: Main Agent
+Task: Implement Route page map using new blueprint from https://github.com/Questy708/map2-
+
+Work Log:
+- Cloned the new blueprint repo (Questy708/map2-) and analyzed its structure
+- The blueprint is a React + Vite project using motion/react, lucide-react, and Tailwind CSS 4
+- Key pattern: LocationsMap component with static world map image, absolutely positioned markers, always-visible labels, slide-in side panel
+- Verified the existing RoutesPage.tsx already closely followed this pattern from the first blueprint
+- Verified the map image (/routes/newlab-map.avif) matches the blueprint's CDN image (same 192KB file)
+- Updated MapSection heading to match blueprint style: "THE ROUTE" title + subtitle
+- Updated BlueprintMap component to more closely match blueprint styling:
+  - Larger marker dots (w-4/h-4 md:w-5/h-5) with border-[3px] hover:border-black
+  - Cleaner label styling: bg-black, text-xs/md:text-sm, proper padding
+  - Spring animation delay changed to 0.15 per pin (matching blueprint)
+  - Side panel uses blueprint-style: border-gray-200, text-gray-400 close button, bg-gray-100 tag chips
+  - Removed the separate legend section (now integrated into the filter buttons)
+- Verified build compiles successfully
+- Dev server tested and serving pages correctly
+
+Stage Summary:
+- Map implementation now follows the map2- blueprint pattern closely
+- 30 city markers across 6 legs, positioned on the Newlab topographic map image
+- Interactive features: leg filter buttons, click-on-pin for detail panel, scroll-to-leg button
+- Build compiles, map image serves correctly at /routes/newlab-map.avif
