@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useMemo, useCallback } from "react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import {
   ArrowRight,
@@ -22,6 +22,7 @@ import {
   Route,
   UserCheck,
   Sparkles,
+  X,
 } from "lucide-react";
 import { Link } from "@/artemis/router";
 import {
@@ -35,89 +36,47 @@ import {
 import type { RouteLeg, KeyCity } from "@/artemis/data/routes";
 
 /* ══════════════════════════════════════════════════════════════════════════
-   MAP PROJECTION — Equirectangular, same system for continents + cities
+   MAP LOCATION DATA — Pre-computed from route leg city coordinates
+   Uses equirectangular projection: x% = (lng+180)/360*100, y% = (90-lat)/180*100
    ══════════════════════════════════════════════════════════════════════════ */
 
-const MAP_BOUNDS = { latMin: -36, latMax: 55, lngMin: -18, lngMax: 58 };
-const VB_W = 760;
-const VB_H = 910;
-
-function project(lat: number, lng: number) {
-  const x = ((lng - MAP_BOUNDS.lngMin) / (MAP_BOUNDS.lngMax - MAP_BOUNDS.lngMin)) * VB_W;
-  const y = ((MAP_BOUNDS.latMax - lat) / (MAP_BOUNDS.latMax - MAP_BOUNDS.latMin)) * VB_H;
-  return { x, y };
+interface MapLocation {
+  id: string;
+  name: string;
+  legId: string;
+  legNumber: number;
+  legName: string;
+  legColor: string;
+  description: string;
+  countries: string[];
+  top: number; // percentage from top
+  left: number; // percentage from left
 }
 
-function latLngToPercent(lat: number, lng: number): { left: string; top: string } {
-  const leftPct = ((lng - MAP_BOUNDS.lngMin) / (MAP_BOUNDS.lngMax - MAP_BOUNDS.lngMin)) * 100;
-  const topPct = ((MAP_BOUNDS.latMax - lat) / (MAP_BOUNDS.latMax - MAP_BOUNDS.latMin)) * 100;
-  return { left: `${leftPct}%`, top: `${topPct}%` };
+function latLngToMapPercent(lat: number, lng: number): { top: number; left: number } {
+  return {
+    left: ((lng + 180) / 360) * 100,
+    top: ((90 - lat) / 180) * 100,
+  };
 }
 
-/* ══════════════════════════════════════════════════════════════════════════
-   CONTINENT OUTLINES — Simplified SVG paths (equirectangular projection)
-   Traced from real coordinates, using same project() as city dots
-   ══════════════════════════════════════════════════════════════════════════ */
-
-function ContinentOutlines() {
-  /* Africa outline — clockwise from NW Morocco */
-  const africaPts = [
-    [36, -6], [35, -10], [32, -10], [28, -13], [24, -16], [21, -17],
-    [15, -17], [12, -16], [8, -13], [5, -8], [5, -2], [4, 1],
-    [6, 3], [4, 8], [0, 9], [-4, 12], [-6, 13], [-12, 14],
-    [-17, 12], [-22, 14], [-29, 17], [-34, 18], [-35, 20],
-    [-34, 25], [-33, 28], [-27, 33], [-22, 36], [-15, 41],
-    [-10, 40], [-7, 39], [0, 42], [3, 45], [5, 49], [12, 51],
-    [12, 44], [15, 40], [18, 38], [20, 37], [22, 36], [27, 34],
-    [30, 33], [31, 30], [31, 25], [33, 20], [32, 15], [37, 10],
-    [37, 5], [36, 0], [36, -2], [36, -6],
-  ].map(([lat, lng]) => project(lat, lng));
-
-  /* Madagascar */
-  const madagascarPts = [
-    [-12, 49], [-14, 50], [-16, 50], [-20, 49], [-24, 47],
-    [-25, 44], [-22, 44], [-18, 44], [-14, 46], [-12, 49],
-  ].map(([lat, lng]) => project(lat, lng));
-
-  /* Iberian Peninsula (Spain/Portugal) */
-  const iberiaPts = [
-    [37, -9], [37, -5], [36, -5], [37, -2], [38, 0],
-    [40, 0], [43, -2], [44, -9], [42, -9], [37, -9],
-  ].map(([lat, lng]) => project(lat, lng));
-
-  /* Italy (simplified boot) */
-  const italyPts = [
-    [44, 8], [46, 12], [44, 13], [42, 14], [40, 16],
-    [38, 16], [37, 15], [39, 17], [41, 16], [42, 14],
-    [44, 12], [44, 8],
-  ].map(([lat, lng]) => project(lat, lng));
-
-  /* Arabian Peninsula */
-  const arabiaPts = [
-    [30, 34], [30, 35], [28, 36], [30, 42], [28, 48],
-    [22, 56], [16, 53], [13, 44], [15, 43], [20, 40],
-    [25, 37], [28, 35], [30, 34],
-  ].map(([lat, lng]) => project(lat, lng));
-
-  /* Southern Turkey / Levant hint */
-  const levantPts = [
-    [36, 36], [37, 36], [37, 38], [36, 37], [36, 36],
-  ].map(([lat, lng]) => project(lat, lng));
-
-  const toPathD = (pts: { x: number; y: number }[]) =>
-    pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ") + " Z";
-
-  return (
-    <g>
-      <path d={toPathD(africaPts)} className="fill-[#111111]/[0.04] stroke-[#111111]/[0.12] stroke-[0.8]" />
-      <path d={toPathD(madagascarPts)} className="fill-[#111111]/[0.04] stroke-[#111111]/[0.12] stroke-[0.8]" />
-      <path d={toPathD(iberiaPts)} className="fill-[#111111]/[0.03] stroke-[#111111]/[0.08] stroke-[0.6]" />
-      <path d={toPathD(italyPts)} className="fill-[#111111]/[0.03] stroke-[#111111]/[0.08] stroke-[0.6]" />
-      <path d={toPathD(arabiaPts)} className="fill-[#111111]/[0.03] stroke-[#111111]/[0.08] stroke-[0.6]" />
-      <path d={toPathD(levantPts)} className="fill-[#111111]/[0.02] stroke-[#111111]/[0.06] stroke-[0.4]" />
-    </g>
-  );
-}
+const MAP_LOCATIONS: MapLocation[] = routeLegs.flatMap((leg) =>
+  leg.keyCities.map((city) => {
+    const pos = latLngToMapPercent(city.lat, city.lng);
+    return {
+      id: `${leg.id}-${city.name}`,
+      name: city.name,
+      legId: leg.id,
+      legNumber: leg.legNumber,
+      legName: leg.name,
+      legColor: leg.color,
+      description: city.description,
+      countries: leg.countries,
+      top: pos.top,
+      left: pos.left,
+    };
+  })
+);
 
 
 
@@ -279,7 +238,8 @@ function PreambleSection() {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   MAP SECTION — Newlab-style: static map image + positioned city dots
+   MAP SECTION — Blueprint-style: static world map image + positioned pins
+   + dynamic header + slide-in side panel
    ══════════════════════════════════════════════════════════════════════════ */
 function MapSection({
   activeLeg,
@@ -328,15 +288,15 @@ function MapSection({
         </div>
       </div>
 
-      {/* Map container with static image + positioned dots */}
+      {/* Map container */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={isInView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.8, ease: "easeOut" }}
         className="py-8 md:py-12 px-6 md:px-12 lg:px-20 bg-white"
       >
-        <div className="w-full max-w-5xl mx-auto">
-          <NewlabStyleMap activeLeg={activeLeg} setActiveLeg={setActiveLeg} />
+        <div className="w-full max-w-6xl mx-auto">
+          <BlueprintMap activeLeg={activeLeg} setActiveLeg={setActiveLeg} />
         </div>
       </motion.div>
     </section>
@@ -344,235 +304,316 @@ function MapSection({
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   NEWLAB-STYLE MAP — Full SVG map with continent outlines, city dots,
-   route arcs, hover cards (like Newlab's map-drop component)
+   BLUEPRINT MAP — Static world map image + positioned pin markers
+   + hover tooltips + slide-in detail panel
+   Based on: https://github.com/Questy708/map--code-t
    ══════════════════════════════════════════════════════════════════════════ */
-function NewlabStyleMap({
+function BlueprintMap({
   activeLeg,
   setActiveLeg,
 }: {
   activeLeg: string | null;
   setActiveLeg: (id: string | null) => void;
 }) {
-  const [hoveredCity, setHoveredCity] = useState<string | null>(null);
+  const [hoveredLoc, setHoveredLoc] = useState<MapLocation | null>(null);
+  const [selectedLoc, setSelectedLoc] = useState<MapLocation | null>(null);
   const isAnyActive = activeLeg !== null;
+  const displayLoc = selectedLoc || hoveredLoc;
 
-  const scrollToLeg = (legId: string) => {
+  const scrollToLeg = useCallback((legId: string) => {
     const el = document.getElementById(`leg-${legId}`);
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
+  }, []);
+
+  const visibleLocations = useMemo(
+    () => (isAnyActive ? MAP_LOCATIONS.filter((l) => l.legId === activeLeg) : MAP_LOCATIONS),
+    [isAnyActive, activeLeg]
+  );
+
+  const legOfDisplay = displayLoc
+    ? routeLegs.find((l) => l.id === displayLoc.legId)
+    : null;
 
   return (
-    <div className="relative w-full" style={{ aspectRatio: `${VB_W} / ${VB_H}` }}>
-      {/* SVG map layer — continents, arcs, dots */}
-      <svg
-        viewBox={`0 0 ${VB_W} ${VB_H}`}
-        className="absolute inset-0 w-full h-full"
-        style={{ zIndex: 1 }}
-      >
-        {/* Subtle grid lines for geographic reference */}
-        {[0, 10, 20, 30].map((lat) => {
-          const { y } = project(lat, MAP_BOUNDS.lngMin);
-          return (
-            <line key={`lat${lat}`} x1={0} y1={y} x2={VB_W} y2={y}
-              stroke="#111111" strokeWidth={0.3} opacity={0.04} />
-          );
-        })}
-        {[-10, -20, -30].map((lat) => {
-          const { y } = project(lat, MAP_BOUNDS.lngMin);
-          return (
-            <line key={`lat${lat}`} x1={0} y1={y} x2={VB_W} y2={y}
-              stroke="#111111" strokeWidth={0.3} opacity={0.04} />
-          );
-        })}
-        {[0, 10, 20, 30, 40, 50].map((lng) => {
-          const { x } = project(MAP_BOUNDS.latMax, lng);
-          return (
-            <line key={`lng${lng}`} x1={x} y1={0} x2={x} y2={VB_H}
-              stroke="#111111" strokeWidth={0.3} opacity={0.04} />
-          );
-        })}
+    <div className="w-full relative">
+      {/* Dynamic header */}
+      <div className="text-center mb-6 min-h-[60px]">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={displayLoc ? displayLoc.id : "default"}
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.25 }}
+          >
+            <h3 className="text-2xl md:text-3xl font-display font-medium tracking-tight mb-1">
+              {displayLoc ? (
+                <>
+                  <span className="text-[#111111]/30 text-sm font-mono font-bold tracking-widest uppercase mr-3">
+                    Leg {displayLoc.legNumber}
+                  </span>
+                  <span style={{ color: displayLoc.legColor }}>{displayLoc.name}</span>
+                </>
+              ) : (
+                "The Six Legs"
+              )}
+            </h3>
+            <p className="text-sm text-[#111111]/40 max-w-md mx-auto">
+              {displayLoc
+                ? displayLoc.description
+                : "Hover over a location to explore. Click for details."}
+            </p>
+          </motion.div>
+        </AnimatePresence>
+      </div>
 
-        {/* Continent outlines */}
-        <ContinentOutlines />
+      {/* Map container */}
+      <div className="relative w-full overflow-hidden rounded-xl border border-[#111111]/8">
+        {/* Click-away layer */}
+        <div
+          className="absolute inset-0 z-10 cursor-default"
+          onClick={() => setSelectedLoc(null)}
+          aria-label="Close panel"
+          role="button"
+          tabIndex={0}
+        />
 
-        {/* Route arcs between cities */}
-        {routeLegs.map((leg) => {
-          const isActive = activeLeg === leg.id;
+        {/* World map image */}
+        <img
+          alt="World Map showing xCelero Routes"
+          className="w-full h-auto block select-none pointer-events-none"
+          src="/routes/world-map-clean.png"
+          style={{ filter: "grayscale(0.5) contrast(1.1) brightness(1.05)" }}
+        />
+
+        {/* Interactive pin markers */}
+        {MAP_LOCATIONS.map((loc) => {
+          const isActive = activeLeg === loc.legId;
           const visible = !isAnyActive || isActive;
-          const cities = leg.keyCities;
-          if (cities.length < 2) return null;
-
-          const pts = cities.map((c) => project(c.lat, c.lng));
-          let d = `M ${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}`;
-          for (let i = 1; i < pts.length; i++) {
-            const prev = pts[i - 1];
-            const curr = pts[i];
-            const cx = (prev.x + curr.x) / 2;
-            const cy = Math.min(prev.y, curr.y) - 20;
-            d += ` Q ${cx.toFixed(1)},${cy.toFixed(1)} ${curr.x.toFixed(1)},${curr.y.toFixed(1)}`;
-          }
+          const isHovered = hoveredLoc?.id === loc.id;
+          const isSelected = selectedLoc?.id === loc.id;
 
           return (
-            <path
-              key={leg.id}
-              d={d}
-              fill="none"
-              stroke={leg.color}
-              strokeWidth={isActive ? 2.5 : 1.5}
-              opacity={visible ? (isActive ? 0.6 : 0.25) : 0.04}
-              strokeDasharray={isActive ? "none" : "6 4"}
-              className="transition-all duration-500"
-            />
-          );
-        })}
+            <button
+              key={loc.id}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedLoc(isSelected ? null : loc);
+                if (!isActive) {
+                  setActiveLeg(loc.legId);
+                }
+              }}
+              onMouseEnter={() => setHoveredLoc(loc)}
+              onMouseLeave={() => setHoveredLoc(null)}
+              className="absolute group focus:outline-none z-20"
+              style={{
+                top: `${loc.top}%`,
+                left: `${loc.left}%`,
+                transform: "translate(-50%, -50%)",
+              }}
+              aria-label={`View details for ${loc.name}`}
+            >
+              {/* Hover hitbox — transparent larger area for easier targeting */}
+              <span
+                className={`absolute inset-0 rounded-lg transition-all duration-300 transform -translate-x-1/3 -translate-y-1/3 ${
+                  isHovered || isSelected
+                    ? "scale-150 bg-black/5 shadow-[0_4px_20px_rgba(0,0,0,0.12)] backdrop-blur-[1px] border border-black/10"
+                    : ""
+                } ${isSelected ? "scale-150 bg-black/5 shadow-[0_4px_20px_rgba(0,0,0,0.12)] backdrop-blur-[1px] border-black/10" : ""}`}
+                style={{ width: 40, height: 40, left: "50%", top: "50%" }}
+              />
 
-        {/* City dots */}
-        {routeLegs.map((leg) => {
-          const isActive = activeLeg === leg.id;
-          const visible = !isAnyActive || isActive;
-
-          return leg.keyCities.map((city) => {
-            const { x, y } = project(city.lat, city.lng);
-            const isHovered = hoveredCity === `${leg.id}-${city.name}`;
-            const dotOpacity = visible ? (isActive ? 1 : isHovered ? 1 : 0.45) : 0.06;
-            const ringRadius = isHovered ? 14 : isActive ? 9 : 5;
-            const dotRadius = isHovered ? 5 : isActive ? 4 : 3;
-
-            return (
-              <g
-                key={`${leg.id}-${city.name}`}
-                className="cursor-pointer"
-                onMouseEnter={() => setHoveredCity(`${leg.id}-${city.name}`)}
-                onMouseLeave={() => setHoveredCity(null)}
-                onClick={() => {
-                  setActiveLeg(isActive ? null : leg.id);
-                  if (!isActive) scrollToLeg(leg.id);
-                }}
-              >
+              {/* Pin dot */}
+              <span className="relative flex items-center justify-center">
                 {/* Outer pulse ring */}
-                <circle
-                  cx={x} cy={y} r={ringRadius}
-                  fill={leg.color}
-                  opacity={isHovered ? 0.15 : isActive ? 0.08 : 0.04}
-                  className="transition-all duration-300"
+                <span
+                  className={`absolute rounded-full transition-all duration-300 ${
+                    isHovered || isSelected ? "opacity-20" : "opacity-0"
+                  }`}
+                  style={{
+                    width: 24,
+                    height: 24,
+                    backgroundColor: loc.legColor,
+                    transform: isHovered || isSelected ? "scale(1)" : "scale(0.5)",
+                  }}
                 />
-                {/* White ring (border effect) */}
-                {isActive && (
-                  <circle cx={x} cy={y} r={dotRadius + 2}
-                    fill="white" opacity={0.9} className="transition-all duration-300" />
+                {/* Active ring */}
+                {(isActive || isHovered) && (
+                  <span
+                    className="absolute rounded-full opacity-25"
+                    style={{
+                      width: 18,
+                      height: 18,
+                      backgroundColor: loc.legColor,
+                    }}
+                  />
                 )}
-                {/* Inner dot */}
-                <circle
-                  cx={x} cy={y} r={dotRadius}
-                  fill={leg.color}
-                  opacity={dotOpacity}
-                  className="transition-all duration-300"
+                {/* Core dot */}
+                <span
+                  className={`relative rounded-full border-2 border-white transition-all duration-300 ${
+                    isHovered || isSelected ? "scale-125" : ""
+                  }`}
+                  style={{
+                    width: isActive ? 10 : 7,
+                    height: isActive ? 10 : 7,
+                    backgroundColor: loc.legColor,
+                    opacity: visible ? (isActive ? 1 : 0.55) : 0.08,
+                    boxShadow: isHovered || isSelected ? `0 0 10px ${loc.legColor}80` : "none",
+                  }}
                 />
-                {/* City name label — always show for active leg, on hover for others */}
+              </span>
+
+              {/* City name label on hover/active */}
+              <AnimatePresence>
                 {(isHovered || (isActive && visible)) && (
-                  <g className="pointer-events-none">
-                    <rect
-                      x={x + 10}
-                      y={y - 8}
-                      width={city.name.length * 6.5 + 14}
-                      height={16}
-                      rx={2}
-                      fill={isActive ? leg.color : "#111111"}
-                      opacity={isHovered ? 0.95 : 0.75}
-                    />
-                    <text
-                      x={x + 17}
-                      y={y + 3}
-                      fill="white"
-                      fontSize="8.5"
-                      fontFamily="monospace"
-                      fontWeight="bold"
-                      opacity={isHovered ? 1 : 0.9}
+                  <motion.span
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 4 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap pointer-events-none"
+                    style={{ top: isActive ? 16 : 13 }}
+                  >
+                    <span
+                      className="text-[9px] md:text-[10px] font-mono font-bold tracking-wider uppercase px-2 py-0.5 rounded-sm text-white"
+                      style={{ backgroundColor: loc.legColor }}
                     >
-                      {city.name}
-                    </text>
-                  </g>
+                      {loc.name}
+                    </span>
+                  </motion.span>
                 )}
-              </g>
-            );
-          });
+              </AnimatePresence>
+            </button>
+          );
         })}
 
-        {/* Leg number badges */}
+        {/* Leg number indicators */}
         {routeLegs.map((leg) => {
           const firstCity = leg.keyCities[0];
           if (!firstCity) return null;
-          const { x, y } = project(firstCity.lat, firstCity.lng);
           const isActive = activeLeg === leg.id;
           const visible = !isAnyActive || isActive;
+          if (!visible) return null;
 
+          const pos = latLngToMapPercent(firstCity.lat, firstCity.lng);
           return (
-            <g
+            <div
               key={`badge-${leg.id}`}
-              className="cursor-pointer"
-              onClick={() => setActiveLeg(isActive ? null : leg.id)}
-              opacity={visible ? (isActive ? 1 : 0.5) : 0.05}
+              className="absolute z-20 pointer-events-none"
+              style={{
+                top: `${pos.top}%`,
+                left: `${pos.left}%`,
+                transform: "translate(-200%, -200%)",
+              }}
             >
-              <circle cx={x - 16} cy={y - 16} r={9}
-                fill={leg.color} className="transition-all duration-500" />
-              <text
-                x={x - 16} y={y - 12.5}
-                fill="white" fontSize="9" fontFamily="monospace" fontWeight="bold"
-                textAnchor="middle" className="pointer-events-none"
+              <span
+                className="flex items-center justify-center w-5 h-5 rounded-full text-white text-[9px] font-mono font-bold"
+                style={{ backgroundColor: leg.color, opacity: isActive ? 1 : 0.6 }}
               >
                 {leg.legNumber}
-              </text>
-            </g>
+              </span>
+            </div>
           );
         })}
-      </svg>
 
-      {/* HTML hover cards — positioned via percentages matching SVG projection */}
-      <div className="absolute inset-0 pointer-events-none" style={{ zIndex: 2 }}>
-        {routeLegs.map((leg) => {
-          const isActive = activeLeg === leg.id;
-          const visible = !isAnyActive || isActive;
-
-          return leg.keyCities.map((city) => {
-            const pos = latLngToPercent(city.lat, city.lng);
-            const isHovered = hoveredCity === `${leg.id}-${city.name}`;
-
-            return (
-              <div
-                key={`card-${leg.id}-${city.name}`}
-                className={`absolute -translate-x-1/2 pointer-events-auto transition-all duration-300 ${
-                  isHovered ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2 pointer-events-none"
-                }`}
-                style={{ left: pos.left, top: `calc(${pos.top} + 2%)`, minWidth: 190 }}
+        {/* Slide-in Side Panel */}
+        <AnimatePresence>
+          {selectedLoc && (
+            <motion.div
+              initial={{ x: "100%", opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: "100%", opacity: 0 }}
+              transition={{ type: "spring", damping: 25, stiffness: 200 }}
+              className="absolute top-0 right-0 h-full w-72 md:w-80 bg-white/95 backdrop-blur-md shadow-[-4px_0_24px_rgba(0,0,0,0.06)] border-l border-[#111111]/8 p-6 sm:p-8 z-30 flex flex-col"
+            >
+              <button
+                onClick={() => setSelectedLoc(null)}
+                className="absolute p-2 top-4 right-4 text-[#111111]/30 hover:text-[#111111] transition-colors rounded-full hover:bg-[#111111]/5 focus:outline-none focus:ring-2 focus:ring-[#111111]/20"
+                aria-label="Close"
               >
-                <div className="bg-white border border-[#111111]/10 shadow-lg px-4 py-3">
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: leg.color }} />
-                    <span className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase" style={{ color: leg.color }}>
-                      Leg {leg.legNumber}
-                    </span>
-                  </div>
-                  <div className="font-display font-medium text-sm text-[#111111] mb-1">
-                    {city.name}
-                  </div>
-                  <p className="text-[11px] text-[#111111]/50 leading-[1.4]">
-                    {city.description}
-                  </p>
-                  <div className="mt-2 pt-2 border-t border-[#111111]/8">
-                    <button
-                      className="text-[9px] font-mono font-bold tracking-wider uppercase hover:opacity-70 transition-opacity"
-                      style={{ color: leg.color }}
-                      onClick={() => scrollToLeg(leg.id)}
-                    >
-                      View Leg {leg.legNumber} →
-                    </button>
-                  </div>
-                </div>
+                <X size={18} />
+              </button>
+
+              {/* Leg indicator */}
+              <div className="flex items-center gap-2 mb-3">
+                <span
+                  className="w-3 h-3 rounded-full shrink-0"
+                  style={{ backgroundColor: selectedLoc.legColor }}
+                />
+                <span className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase" style={{ color: selectedLoc.legColor }}>
+                  Leg {selectedLoc.legNumber}
+                </span>
               </div>
-            );
-          });
-        })}
+
+              <h2 className="text-2xl font-display font-bold mb-1 pr-6">{selectedLoc.name}</h2>
+              <div className="w-10 h-1 mb-5" style={{ backgroundColor: selectedLoc.legColor }} />
+
+              <p className="text-[#111111]/60 mb-6 leading-relaxed text-sm">
+                {selectedLoc.description}
+              </p>
+
+              {/* Route info */}
+              {legOfDisplay && (
+                <div className="mb-6">
+                  <h3 className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-[#111111]/30 mb-3">
+                    Route
+                  </h3>
+                  <p className="text-sm font-display font-medium text-[#111111]/70">
+                    {legOfDisplay.name}
+                  </p>
+                  <p className="text-xs text-[#111111]/40 mt-1">
+                    {legOfDisplay.subtitle} — {legOfDisplay.hubCount} hubs
+                  </p>
+                </div>
+              )}
+
+              {/* Countries */}
+              <div className="mt-auto">
+                <h3 className="text-[10px] font-mono font-bold tracking-[0.15em] uppercase text-[#111111]/30 mb-3">
+                  Countries
+                </h3>
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedLoc.countries.map((c) => (
+                    <span
+                      key={c}
+                      className="px-2.5 py-1 text-[10px] font-medium bg-[#111111] text-white rounded-full"
+                    >
+                      {c}
+                    </span>
+                  ))}
+                </div>
+
+                {/* View leg button */}
+                <button
+                  className="mt-6 w-full py-3 text-[11px] font-mono font-bold tracking-widest uppercase text-white transition-opacity hover:opacity-90"
+                  style={{ backgroundColor: selectedLoc.legColor }}
+                  onClick={() => {
+                    scrollToLeg(selectedLoc.legId);
+                    setSelectedLoc(null);
+                  }}
+                >
+                  View Leg {selectedLoc.legNumber} Details
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Legend */}
+      <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-[10px] font-mono text-[#111111]/40">
+        {routeLegs.map((leg) => (
+          <button
+            key={leg.id}
+            onClick={() => setActiveLeg(activeLeg === leg.id ? null : leg.id)}
+            className="flex items-center gap-2 hover:text-[#111111]/70 transition-colors"
+          >
+            <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: leg.color }} />
+            <span>
+              Leg {leg.legNumber}: {leg.name}
+            </span>
+          </button>
+        ))}
       </div>
     </div>
   );
