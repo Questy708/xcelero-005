@@ -18,17 +18,16 @@ export function useRouter() {
   return useContext(RouterContext);
 }
 
-function getInitialPath(): string {
-  if (typeof window !== "undefined") {
-    return window.location.hash.slice(1) || "/";
-  }
-  return "/";
-}
-
 export function RouterProvider({ children }: { children: React.ReactNode }) {
-  const [path, setPath] = useState(getInitialPath);
+  // Always start with "/" to ensure server and client render the same initial HTML,
+  // avoiding hydration mismatch. The actual hash is synced in useEffect below.
+  const [path, setPath] = useState("/");
 
   useEffect(() => {
+    // Sync to actual hash after hydration
+    const currentHash = window.location.hash.slice(1) || "/";
+    if (currentHash !== "/") setPath(currentHash);
+
     const handleHashChange = () => {
       const newHash = window.location.hash.slice(1) || "/";
       setPath(newHash);
