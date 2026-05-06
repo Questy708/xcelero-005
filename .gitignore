@@ -50,5 +50,29 @@ test
 prompt
 
 server.log
+
 # Skills directory
 /skills/
+
+# Build artifacts & dev helpers
+/.zscripts/
+/mini-services/
+/examples/
+
+# Database
+db/*.db
+
+# Map blueprint references (not needed in repo)
+map-blueprint
+map2-blueprint
+map-readme.json
+map-repo-main.json
+
+# Download directory (generated outputs)
+/download/
+
+# Upload directory
+/upload/
+
+# xcelero-trial
+/xcelero-trial-002/
